@@ -12,7 +12,7 @@
 *
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
-//src/monitor/sdb/sdb.c
+// src/monitor/sdb/sdb.c
 #include <isa.h>
 #include <cpu/cpu.h>
 #include <readline/readline.h>
@@ -55,6 +55,17 @@ static int cmd_q(char *args) {
 
 static int cmd_help(char *args);
 
+static int cmd_si(char *args);
+
+// static int cmd_info(char *args);
+
+// static int cmd_x(char *args);
+
+// static int cmd_p(char *args);
+
+// static int cmd_w(char *args);
+
+// static int cmd_d(char *args);
 static struct {
   const char *name;
   const char *description;
@@ -63,12 +74,17 @@ static struct {
   { "help", "Display information about all supported commands", cmd_help },
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
-
-  /* TODO: Add more commands */
+  { "si", "Step into instruction", cmd_si },
+  // { "info", "Print register status or watchpoint information", cmd_info },
+  // { "x", "Scan memory", cmd_x },
+  // { "p", "Evaluate expression", cmd_p },
+  // { "w", "Set a watchpoint", cmd_w },
+  // { "d", "Delete a watchpoint", cmd_d },
 
 };
 
 #define NR_CMD ARRLEN(cmd_table)
+
 
 static int cmd_help(char *args) {
   /* extract the first argument */
@@ -92,6 +108,155 @@ static int cmd_help(char *args) {
   }
   return 0;
 }
+
+static int cmd_si(char *args){
+  if(args==NULL){
+    cpu_exec(1);
+    return 0;
+  }
+  char *arg = strtok(NULL, " ");
+  if(arg==NULL){
+    cpu_exec(1);
+    return 0;
+  }
+  int n = atoi(arg);
+  if(n<=0){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  cpu_exec(n);
+  return 0;
+}
+
+// static int cmd_info(char *args){
+//   if(args==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   char *arg = strtok(NULL, " ");
+//   if(arg==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   if(strcmp(arg,"r")==0){
+//     isa_reg_display();
+//     return 0;
+//   }
+//   else if(strcmp(arg,"w")==0){
+//     wp_display();
+//     return 0;
+//   }
+//   else{
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+// }
+
+// static int cmd_x(char *args){
+//   if(args==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   char *arg1 = strtok(NULL, " ");
+//   if(arg1==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   int n = atoi(arg1);
+//   if(n<=0){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   char *arg2 = strtok(NULL, " ");
+//   if(arg2==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   bool success = true;
+//   word_t addr = expr(arg2, &success);
+//   if(!success){
+//     printf("Invalid expression\n");
+//     return 0;
+//   }
+//   for(int i=0;i<n;i++){
+//     if(i%4==0) printf("0x%08x: ",addr+i*4);
+//     printf("0x%08x ",vaddr_read(addr+i*4,4));
+//     if(i%4==3) printf("\n");
+//   }
+//   if(n%4!=0) printf("\n");
+//   return 0;
+// }
+
+// static int cmd_p(char *args){
+//   if(args==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   char *arg = strtok(NULL, " ");
+//   if(arg==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   bool success = true;
+//   word_t result = expr(arg, &success);
+//   if(!success){
+//     printf("Invalid expression\n");
+//     return 0;
+//   }
+//   printf("%u\n",result);
+//   return 0;
+// }
+
+// static int cmd_w(char *args){
+//   if(args==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   char *arg = strtok(NULL, "\n");
+//   if(arg==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   bool success = true;
+//   word_t result = expr(arg, &success);
+//   if(!success){
+//     printf("Invalid expression\n");
+//     return 0;
+//   }
+//   WP *wp = new_wp();
+//   if(wp==NULL){
+//     printf("No free watchpoint\n");
+//     return 0;
+//   }
+//   wp->value = result;
+//   strcpy(wp->expr, arg);
+//   printf("Watchpoint %d: %s\n", wp->NO, wp->expr);
+//   return 0;
+// }
+
+// static int cmd_d(char *args){
+//   if(args==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   char *arg = strtok(NULL, " ");
+//   if(arg==NULL){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   int n = atoi(arg);
+//   if(n<0){
+//     printf("Invalid argument\n");
+//     return 0;
+//   }
+//   if(!free_wp(n)){
+//     printf("No watchpoint %d\n", n);
+//     return 0;
+//   }
+//   return 0;
+// }
+
+
 
 void sdb_set_batch_mode() {
   is_batch_mode = true;
