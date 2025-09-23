@@ -57,7 +57,7 @@ static int cmd_help(char *args);
 
 static int cmd_si(char *args);
 
-// static int cmd_info(char *args);
+static int cmd_info(char *args);
 
 // static int cmd_x(char *args);
 
@@ -75,7 +75,7 @@ static struct {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
   { "si", "Step into instruction", cmd_si },
-  // { "info", "Print register status or watchpoint information", cmd_info },
+  { "info", "Print register status or watchpoint information", cmd_info },
   // { "x", "Scan memory", cmd_x },
   // { "p", "Evaluate expression", cmd_p },
   // { "w", "Set a watchpoint", cmd_w },
@@ -128,29 +128,29 @@ static int cmd_si(char *args){
   return 0;
 }
 
-// static int cmd_info(char *args){
-//   if(args==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   char *arg = strtok(NULL, " ");
-//   if(arg==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   if(strcmp(arg,"r")==0){
-//     isa_reg_display();
-//     return 0;
-//   }
-//   else if(strcmp(arg,"w")==0){
-//     wp_display();
-//     return 0;
-//   }
-//   else{
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-// }
+static int cmd_info(char *args){
+  if(args==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  char *arg = strtok(NULL, " ");
+  if(arg==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  if(strcmp(arg,"r")==0){
+    isa_reg_display();
+    return 0;
+  }
+  else if(strcmp(arg,"w")==0){
+    rl_redisplay();
+    return 0;
+  }
+  else{
+    printf("Invalid argument\n");
+    return 0;
+  }
+}
 
 // static int cmd_x(char *args){
 //   if(args==NULL){
