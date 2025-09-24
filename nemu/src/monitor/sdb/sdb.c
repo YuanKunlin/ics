@@ -17,6 +17,7 @@
 #include <cpu/cpu.h>
 #include <readline/readline.h>
 #include <readline/history.h>
+#include "memory/vaddr.h"
 #include "sdb.h"
 
 static int is_batch_mode = false;
@@ -58,7 +59,7 @@ static int cmd_si(char *args);
 
 static int cmd_info(char *args);
 
-// static int cmd_x(char *args);
+static int cmd_x(char *args);
 
 // static int cmd_p(char *args);
 
@@ -75,7 +76,7 @@ static struct {
   { "q", "Exit NEMU", cmd_q },
   { "si", "Step into instruction", cmd_si },
   { "info", "Print register status or watchpoint information", cmd_info },
-  // { "x", "Scan memory", cmd_x },
+  { "x", "Scan memory", cmd_x },
   // { "p", "Evaluate expression", cmd_p },
   // { "w", "Set a watchpoint", cmd_w },
   // { "d", "Delete a watchpoint", cmd_d },
@@ -151,40 +152,40 @@ static int cmd_info(char *args){
   }
 }
 
-// static int cmd_x(char *args){
-//   if(args==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   char *arg1 = strtok(NULL, " ");
-//   if(arg1==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   int n = atoi(arg1);
-//   if(n<=0){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   char *arg2 = strtok(NULL, " ");
-//   if(arg2==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   bool success = true;
-//   word_t addr = expr(arg2, &success);
-//   if(!success){
-//     printf("Invalid expression\n");
-//     return 0;
-//   }
-//   for(int i=0;i<n;i++){
-//     if(i%4==0) printf("0x%08x: ",addr+i*4);
-//     printf("0x%08x ",vaddr_read(addr+i*4,4));
-//     if(i%4==3) printf("\n");
-//   }
-//   if(n%4!=0) printf("\n");
-//   return 0;
-// }
+static int cmd_x(char *args){
+  if(args==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  char *arg1 = strtok(NULL, " ");
+  if(arg1==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  int n = atoi(arg1);
+  if(n<=0){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  char *arg2 = strtok(NULL, " ");
+  if(arg2==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  bool success = true;
+  word_t addr = expr(arg2, &success);
+  if(!success){
+    printf("Invalid expression\n");
+    return 0;
+  }
+  for(int i=0;i<n;i++){
+    if(i%4==0) printf("0x%08x: ",addr+i*4);
+    printf("0x%08x ",vaddr_read(addr+i*4,4));
+    if(i%4==3) printf("\n");
+  }
+  if(n%4!=0) printf("\n");
+  return 0;
+}
 
 // static int cmd_p(char *args){
 //   if(args==NULL){
