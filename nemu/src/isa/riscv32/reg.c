@@ -25,13 +25,13 @@ const char *regs[] = {
 
 void isa_reg_display() {
   printf("Registers:\n");
-  printf("==========\n");
+  printf("===========================\n");
 
   for (int i = 0; i < 32; i ++) {
     printf("%-7s\t0x%08x\t%d\n", regs[i], cpu.gpr[i], cpu.gpr[i]);
   }
   printf("pc\t0x%08x\n", cpu.pc);
-  printf("==========\n");
+  printf("===========================\n");
 }
 
 word_t isa_reg_str2val(const char *s, bool *success) {
