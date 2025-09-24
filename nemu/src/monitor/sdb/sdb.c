@@ -143,7 +143,7 @@ static int cmd_info(char *args){
     return 0;
   }
   else if(strcmp(arg,"w")==0){
-    rl_redisplay();
+    
     return 0;
   }
   else{
