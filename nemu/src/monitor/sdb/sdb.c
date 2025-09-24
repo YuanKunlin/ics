@@ -175,7 +175,7 @@ static int cmd_x(char *args){
   bool success = true;
   word_t addr = expr(arg2, &success);
   if(!success){
-    printf("Invalid expression\n");
+    printf("Invalid expression222\n");
     return 0;
   }
   for(int i=0;i<n;i++){
@@ -185,7 +185,7 @@ static int cmd_x(char *args){
   }
   if(n%4!=0) printf("\n");
   return 0;
-}
+}//可能有问题
 
 // static int cmd_p(char *args){
 //   if(args==NULL){
