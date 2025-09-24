@@ -61,7 +61,7 @@ static int cmd_info(char *args);
 
 static int cmd_x(char *args);
 
-// static int cmd_p(char *args);
+static int cmd_p(char *args);
 
 // static int cmd_w(char *args);
 
@@ -77,7 +77,7 @@ static struct {
   { "si", "Step into instruction", cmd_si },
   { "info", "Print register status or watchpoint information", cmd_info },
   { "x", "Scan memory", cmd_x },
-  // { "p", "Evaluate expression", cmd_p },
+  { "p", "Evaluate expression", cmd_p },
   // { "w", "Set a watchpoint", cmd_w },
   // { "d", "Delete a watchpoint", cmd_d },
 
@@ -185,27 +185,28 @@ static int cmd_x(char *args){
   }
   if(n%4!=0) printf("\n");
   return 0;
-}//可能有问题
+}
+//可能有问题
 
-// static int cmd_p(char *args){
-//   if(args==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   char *arg = strtok(NULL, " ");
-//   if(arg==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   bool success = true;
-//   word_t result = expr(arg, &success);
-//   if(!success){
-//     printf("Invalid expression\n");
-//     return 0;
-//   }
-//   printf("%u\n",result);
-//   return 0;
-// }
+static int cmd_p(char *args){
+  if(args==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  char *arg = strtok(NULL, " ");
+  if(arg==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  bool success = true;
+  word_t result = expr(arg, &success);
+  if(!success){
+    printf("Invalid expression\n");
+    return 0;
+  }
+  printf("%u\n",result);
+  return 0;
+}
 
 // static int cmd_w(char *args){
 //   if(args==NULL){
