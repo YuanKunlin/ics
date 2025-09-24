@@ -23,7 +23,7 @@ static int is_batch_mode = false;
 
 void init_regex();
 void init_wp_pool();
-
+void print_watchpoints_info(void);
 /* We use the `readline' library to provide more flexibility to read from stdin. */
 static char* rl_gets() {
   static char *line_read = NULL;
@@ -46,7 +46,6 @@ static int cmd_c(char *args) {
   cpu_exec(-1);
   return 0;
 }
-
 
 static int cmd_q(char *args) {
   nemu_state.state = NEMU_QUIT;
@@ -143,7 +142,7 @@ static int cmd_info(char *args){
     return 0;
   }
   else if(strcmp(arg,"w")==0){
-    // print_watchpoints_info();
+    print_watchpoints_info();
     return 0;
   }
   else{
