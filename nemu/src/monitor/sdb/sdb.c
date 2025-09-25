@@ -18,13 +18,13 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 #include "memory/vaddr.h"
+#include "watchpoint.h"
 #include "sdb.h"
 
 static int is_batch_mode = false;
 
 void init_regex();
-void init_wp_pool();
-void print_watchpoints_info(void);
+
 /* We use the `readline' library to provide more flexibility to read from stdin. */
 static char* rl_gets() {
   static char *line_read = NULL;
@@ -63,7 +63,7 @@ static int cmd_x(char *args);
 
 static int cmd_p(char *args);
 
-// static int cmd_w(char *args);
+static int cmd_w(char *args);
 
 // static int cmd_d(char *args);
 static struct {
@@ -78,7 +78,7 @@ static struct {
   { "info", "Print register status or watchpoint information", cmd_info },
   { "x", "Scan memory", cmd_x },
   { "p", "Evaluate expression", cmd_p },
-  // { "w", "Set a watchpoint", cmd_w },
+  { "w", "Set a watchpoint", cmd_w },
   // { "d", "Delete a watchpoint", cmd_d },
 
 };
@@ -207,33 +207,34 @@ static int cmd_p(char *args){
   printf("%u\n",result);
   return 0;
 }
+//可能有问题
 
-// static int cmd_w(char *args){
-//   if(args==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   char *arg = strtok(NULL, "\n");
-//   if(arg==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   bool success = true;
-//   word_t result = expr(arg, &success);
-//   if(!success){
-//     printf("Invalid expression\n");
-//     return 0;
-//   }
-//   WP *wp = new_wp();
-//   if(wp==NULL){
-//     printf("No free watchpoint\n");
-//     return 0;
-//   }
-//   wp->value = result;
-//   strcpy(wp->expr, arg);
-//   printf("Watchpoint %d: %s\n", wp->NO, wp->expr);
-//   return 0;
-// }
+static int cmd_w(char *args){
+  if(args==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  char *arg = strtok(NULL, "\n");
+  if(arg==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  bool success = true;
+  word_t result = expr(arg, &success);
+  if(!success){
+    printf("Invalid expression\n");
+    return 0;
+  }
+  WP *wp = new_wp();
+  if(wp==NULL){
+    printf("No free watchpoint\n");
+    return 0;
+  }
+  wp->new_value = result;
+  strcpy(wp->expr, arg);
+  printf("Watchpoint %d: %s\n", wp->NO, wp->expr);
+  return 0;
+}
 
 // static int cmd_d(char *args){
 //   if(args==NULL){
@@ -256,6 +257,8 @@ static int cmd_p(char *args){
 //   }
 //   return 0;
 // }
+
+
 
 
 

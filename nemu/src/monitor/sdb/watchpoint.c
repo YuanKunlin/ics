@@ -14,18 +14,8 @@
 ***************************************************************************************/
 //ics2025\nemu\src\monitor\sdb\watchpoint.c
 #include "sdb.h"
-
+#include "watchpoint.h"
 #define NR_WP 32
-
-typedef struct watchpoint {
-  int NO;
-  char expr[128];
-  word_t new_value;
-  word_t old_value;
-  bool enabled;
-  bool triggered;
-  struct watchpoint *next;
-}WP;
 
 static WP wp_pool[NR_WP] = {};
 static WP *head = NULL, *free_ = NULL;
@@ -41,7 +31,7 @@ void init_wp_pool() {
   free_ = wp_pool;
 }
 
-void free_wp(int NO){
+bool free_wp(int NO){
   WP *curr = head;
   WP *prev = NULL;
   while(curr!=NULL){
@@ -52,13 +42,24 @@ void free_wp(int NO){
       else{
         prev->next = curr->next;
       }
+      curr->enabled = false;
+      curr->triggered = false;
+      curr->old_value = 0;
+      curr->new_value = 0;
+      curr->expr[0] = '\0';
+
+
+      // Add to free list
       curr->next = free_;
       free_ = curr;
-      return;
+      // printf("Watchpoint %d deleted\n", NO);
+      return 1;
     }
     prev = curr;
     curr = curr->next;
   }
+  return 0;
+  // printf("No watchpoint %d\n", NO);
 }
 
 void print_watchpoints_info(void){
@@ -91,5 +92,49 @@ void print_watchpoints_info(void){
   printf("===========================\n");
   printf("Total: %d, Active: %d, Triggered: %d\n", total, active, triggered);
 }
+
+WP* new_wp(void){
+  if(free_==NULL){
+    // printf("No free watchpoints available.\n");
+    return NULL;
+  }
+  WP *new_wp = free_;
+  free_ = free_->next;
+
+
+  new_wp->next = head;
+  head = new_wp;
+  new_wp->enabled = true;
+  new_wp->triggered = false;
+  // printf("Watchpoint %d created\n", new_wp->NO);
+  return new_wp;
+}
+
+bool check_watchpoints(void){
+  WP *temp = head;
+  bool any_triggered = false;
+  while(temp!=NULL){
+    if(temp->enabled){
+      bool success = true;
+      word_t new_value = expr(temp->expr, &success);
+      if(!success){
+        // printf("Failed to evaluate expression for watchpoint %d: %s\n", temp->NO, temp->expr);
+        temp = temp->next;
+        continue;
+      }
+      temp->new_value = new_value;
+      if(new_value != temp->old_value){
+        temp->triggered = true;
+        any_triggered = true;
+        printf("Watchpoint %d triggered: %s changed from 0x%08x to 0x%08x\n", temp->NO, temp->expr, temp->old_value, new_value);
+        temp->old_value = new_value; // Update old value
+      }
+    }
+    temp = temp->next;
+  }
+  return any_triggered;
+}
+
+
 /* TODO: Implement the functionality of watchpoint */
 
