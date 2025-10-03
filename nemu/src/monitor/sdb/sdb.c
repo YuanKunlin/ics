@@ -42,30 +42,23 @@ static char* rl_gets() {
 
   return line_read;
 }
-
 static int cmd_c(char *args) {
   cpu_exec(-1);
   return 0;
 }
-
 static int cmd_q(char *args) {
   nemu_state.state = NEMU_QUIT;
   return -1;
 }
-
 static int cmd_help(char *args);
-
 static int cmd_si(char *args);
-
 static int cmd_info(char *args);
-
 static int cmd_x(char *args);
-
 static int cmd_p(char *args);
-
 static int cmd_w(char *args);
+static int cmd_d(char *args);
 
-// static int cmd_d(char *args);
+
 static struct {
   const char *name;
   const char *description;
@@ -79,7 +72,7 @@ static struct {
   { "x", "Scan memory", cmd_x },
   { "p", "Evaluate expression", cmd_p },
   { "w", "Set a watchpoint", cmd_w },
-  // { "d", "Delete a watchpoint", cmd_d },
+  { "d", "Delete a watchpoint", cmd_d },
 
 };
 
@@ -236,27 +229,27 @@ static int cmd_w(char *args){
   return 0;
 }
 
-// static int cmd_d(char *args){
-//   if(args==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   char *arg = strtok(NULL, " ");
-//   if(arg==NULL){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   int n = atoi(arg);
-//   if(n<0){
-//     printf("Invalid argument\n");
-//     return 0;
-//   }
-//   if(!free_wp(n)){
-//     printf("No watchpoint %d\n", n);
-//     return 0;
-//   }
-//   return 0;
-// }
+static int cmd_d(char *args){
+  if(args==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  char *arg = strtok(NULL, " ");
+  if(arg==NULL){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  int n = atoi(arg);
+  if(n<0){
+    printf("Invalid argument\n");
+    return 0;
+  }
+  if(!free_wp(n)){
+    printf("No watchpoint %d\n", n);
+    return 0;
+  }
+  return 0;
+}
 
 
 
