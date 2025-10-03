@@ -110,7 +110,6 @@ static bool make_token(char *e) {
             if(nr_token >= 32)return false;
             break;
         }
-
         break;
       }
     }
