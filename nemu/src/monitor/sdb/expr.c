@@ -156,7 +156,7 @@ word_t eval(int p,int q,bool *success){
       return 0;
     }
     else {
-      assert(0);
+      success = false;
       return 0;
     }
   }
@@ -165,7 +165,7 @@ word_t eval(int p,int q,bool *success){
   }
   else {
     int op = 0,check = 1;
-    for(int i = 0;i < nr_token;i++){
+    for(int i = p;i <= q;i++){
       if(check){
         switch (tokens[i].type){
           case '(':
