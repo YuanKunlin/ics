@@ -97,7 +97,7 @@ static bool make_token(char *e) {
             if(nr_token >= 32)return false;
             break;
           case TK_NOTYPE:
-            goto next_token;
+            break;
           case TK_DEC:
           case TK_HEX:
           case TK_REG:
@@ -118,8 +118,6 @@ static bool make_token(char *e) {
       printf("no match at position %d\n%s\n%*.s^\n", position, e, position, "");
       return false;
     }
-next_token:
-    ;
   }
   return true;
 }
@@ -131,7 +129,7 @@ word_t expr(char *e, bool *success) {
     return 0;
   }
   int result = eval(0,nr_token - 1,success);
-  if(success)return result;
+  if(*success)return result;
   else return 0;
 }
 
@@ -157,7 +155,7 @@ word_t eval(int p,int q,bool *success){
       return 0;
     }
     else {
-      success = false;
+      *success = false;
       return 0;
     }
   }
