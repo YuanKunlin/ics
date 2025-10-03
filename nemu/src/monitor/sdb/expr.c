@@ -91,18 +91,9 @@ static bool make_token(char *e) {
         position += substr_len;
         
         switch (rules[i].token_type) {
-          default:
-            tokens[nr_token].type = rules[i].token_type;
-            nr_token++;
-            if(nr_token >= 32)return false;
-            break;
           case TK_NOTYPE:
-            printf("fuckok\n");
             break;
-          case TK_DEC:
-          case TK_HEX:
-          case TK_REG:
-          case TK_VAR:
+          case TK_DEC:case TK_HEX:case TK_REG:case TK_VAR:
             tokens[nr_token].type = rules[i].token_type;
             if(substr_len >= 32)return false;
             strncpy(tokens[nr_token].str, substr_start, substr_len);
@@ -110,9 +101,15 @@ static bool make_token(char *e) {
             nr_token++;
             if(nr_token >= 32)return false;
             break;
+          default:
+            tokens[nr_token].type = rules[i].token_type;
+            nr_token++;
+            if(nr_token >= 32)return false;
+            break;
         }
         break;
       }
+      else printf("fuckok\n");
     }
 
     if (i == NR_REGEX) {
