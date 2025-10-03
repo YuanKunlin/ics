@@ -97,6 +97,7 @@ static bool make_token(char *e) {
             if(nr_token >= 32)return false;
             break;
           case TK_NOTYPE:
+            printf("fuckok\n");
             break;
           case TK_DEC:
           case TK_HEX:
