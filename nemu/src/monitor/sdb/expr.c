@@ -97,7 +97,7 @@ static bool make_token(char *e) {
             if(nr_token >= 32)return false;
             break;
           case TK_NOTYPE:
-            break;
+            goto next_token;
           case TK_DEC:
           case TK_HEX:
           case TK_REG:
@@ -119,6 +119,8 @@ static bool make_token(char *e) {
       printf("no match at position %d\n%s\n%*.s^\n", position, e, position, "");
       return false;
     }
+next_token:
+    ;
   }
   return true;
 }
