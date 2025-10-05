@@ -82,15 +82,12 @@ static bool make_token(char *e) {
   while (e[position] != '\0') {
     for (i = 0; i < NR_REGEX; i++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
-        // printf("%d\n",position);
         char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
 
         Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
             i, rules[i].regex, position, substr_len, substr_len, substr_start);
-        // printf("ok\n");
         position += substr_len;
-        // printf("%d\n",position);
         switch (rules[i].token_type) {
           case TK_NOTYPE:
             break;
@@ -110,7 +107,6 @@ static bool make_token(char *e) {
         }
         break;
       }
-      // else printf("fuckok\n");
     }
 
     if (i == NR_REGEX) {
@@ -120,7 +116,6 @@ static bool make_token(char *e) {
   }
   return true;
 }
-
 
 word_t expr(char *e, bool *success) {
   if (!make_token(e)) {
@@ -174,12 +169,11 @@ word_t eval(int p,int q,bool *success){
             return 0;
           case '+':
           case '-':
-            op = (tokens[op].type == '+' || tokens[op].type == '-')?op:i;
+            op = i;
             break;
           case '*':
           case '/':
-            op = (tokens[op].type == '+' || tokens[op].type == '-'
-               || tokens[op].type == '*' || tokens[op].type == '/')?op:i;
+            op = (tokens[op].type == '+' || tokens[op].type == '-')?op:i;
             break;
           default:
             break;
@@ -192,8 +186,8 @@ word_t eval(int p,int q,bool *success){
       }
     }
     word_t val1 = eval(p, op - 1,success);
+    if(!*success)return 0;
     word_t val2 = eval(op + 1, q,success);
-
     switch (tokens[op].type) {
       case '+': return val1 + val2;
       case '-': return val1 - val2;
