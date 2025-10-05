@@ -148,7 +148,7 @@ word_t eval(int p,int q,bool *success){
       return reg_val;
     }
     else {
-      // *success = false;
+      *success = false;
       return 0;
     }
   }
@@ -164,7 +164,7 @@ word_t eval(int p,int q,bool *success){
             check = 0;
             break;
           case ')':
-            *success = false;
+            // *success = false;
             return 0;
           case '+':
             op = i;
