@@ -79,7 +79,7 @@ static bool make_token(char *e) {
 
   nr_token = 0;
 
-  while (e[position] != '\0') {
+  while (e[position] != '\n') {
     for (i = 0; i < NR_REGEX; i++) {
       if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 ) {/*&& pmatch.rm_so == 0*/
         printf("%d\n",position);
@@ -91,7 +91,6 @@ static bool make_token(char *e) {
         printf("ok\n");
         position += substr_len;
         printf("%d\n",position);
-        
         switch (rules[i].token_type) {
           case TK_NOTYPE:
             break;
