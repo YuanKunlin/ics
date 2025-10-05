@@ -128,7 +128,7 @@ word_t expr(char *e, bool *success) {
 word_t eval(int p,int q,bool *success){
   *success = true;
   if (p > q) {
-    // *success = false; p ((1)*(1))/2
+    *success = false;
     return 0;
   }
   if (tokens[p].type == '-') {
@@ -148,7 +148,7 @@ word_t eval(int p,int q,bool *success){
       return reg_val;
     }
     else {
-      *success = false;
+      // *success = false;
       return 0;
     }
   }
