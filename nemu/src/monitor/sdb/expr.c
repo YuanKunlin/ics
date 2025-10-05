@@ -167,8 +167,10 @@ word_t eval(int p,int q,bool *success){
             *success = false;
             return 0;
           case '+':
-          case '-':
             op = i;
+          case '-':
+            op=(tokens[i - 1].type == '+' || tokens[i - 1].type == '-'
+            || tokens[i - 1].type == '/' || tokens[i - 1].type == '*')?op:i;
             break;
           case '*':
           case '/':
