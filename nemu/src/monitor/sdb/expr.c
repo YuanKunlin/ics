@@ -156,15 +156,15 @@ word_t eval(int p,int q,bool *success){
     return eval(p + 1, q - 1,success);
   }
   else {
-    int op = 0,check = 1;
+    int op = 0,left = 0;
     for(int i = p;i <= q;i++){
-      if(check){
+      if(left == 0){
         switch (tokens[i].type){
           case '(':
-            check = 0;
+            left++;
             break;
           case ')':
-            // *success = false;
+            *success = false;
             return 0;
           case '+':
             op = i;
@@ -181,8 +181,11 @@ word_t eval(int p,int q,bool *success){
         }
       }
       else{
-        if(tokens[i].type == ')'){
-          check = 1;
+        if(tokens[i].type == '('){
+          left++;
+        }
+        else if(tokens[i].type == ')'){
+          left--;
         }
       }
     }
