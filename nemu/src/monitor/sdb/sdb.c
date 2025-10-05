@@ -186,13 +186,8 @@ static int cmd_p(char *args){
     printf("Invalid argument\n");
     return 0;
   }
-  char *arg = strtok(NULL, " ");
-  if(arg==NULL){
-    printf("Invalid argument\n");
-    return 0;
-  }
   bool success = true;
-  word_t result = expr(arg, &success);
+  word_t result = expr(args, &success);
   if(!success){
     printf("Invalid expression\n");
     return 0;

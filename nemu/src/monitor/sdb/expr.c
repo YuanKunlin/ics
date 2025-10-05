@@ -81,16 +81,16 @@ static bool make_token(char *e) {
 
   while (e[position] != '\0') {
     for (i = 0; i < NR_REGEX; i++) {
-      if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {/**/
-        printf("%d\n",position);
+      if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {
+        // printf("%d\n",position);
         char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
 
         Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
             i, rules[i].regex, position, substr_len, substr_len, substr_start);
-        printf("ok\n");
+        // printf("ok\n");
         position += substr_len;
-        printf("%d\n",position);
+        // printf("%d\n",position);
         switch (rules[i].token_type) {
           case TK_NOTYPE:
             break;
@@ -110,7 +110,7 @@ static bool make_token(char *e) {
         }
         break;
       }
-      else printf("fuckok\n");
+      // else printf("fuckok\n");
     }
 
     if (i == NR_REGEX) {
