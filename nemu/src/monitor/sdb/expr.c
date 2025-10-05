@@ -19,7 +19,7 @@
 
 enum {
   TK_NOTYPE = 256, TK_EQ,
-  TK_DEC, TK_HEX, TK_REG, TK_VAR,
+  TK_DEC, TK_HEX, TK_REG,
 };
 
 static struct rule {
@@ -37,7 +37,6 @@ static struct rule {
   {"0x[0-9a-fA-F]+", TK_HEX},    // 十六进制数
   {"[0-9]+", TK_DEC},            // 十进制数
   {"\\$[a-zA-Z0-9]+", TK_REG},   // 寄存器
-  {"[a-zA-Z_][a-zA-Z0-9_]*", TK_VAR}, // 变量
 };
 
 #define NR_REGEX ARRLEN(rules)
@@ -90,7 +89,7 @@ static bool make_token(char *e) {
         switch (rules[i].token_type) {
           case TK_NOTYPE:
             break;
-          case TK_DEC:case TK_HEX:case TK_REG:case TK_VAR:
+          case TK_DEC:case TK_HEX:case TK_REG:
             tokens[nr_token].type = rules[i].token_type;
             if(substr_len >= 32)return false;
             strncpy(tokens[nr_token].str, substr_start, substr_len);
@@ -129,8 +128,13 @@ word_t expr(char *e, bool *success) {
 word_t eval(int p,int q,bool *success){
   *success = true;
   if (p > q) {
-    assert(0);
+    *success = false;
     return 0;
+  }
+  if (tokens[p].type == '-') {
+    word_t val = eval(p + 1, q, success);
+    if (!*success) return 0;
+    return -val;
   }
   else if (p == q) {
     if (tokens[p].type == TK_DEC) {
@@ -142,10 +146,6 @@ word_t eval(int p,int q,bool *success){
     else if (tokens[p].type == TK_REG) {
       word_t reg_val = isa_reg_str2val(tokens[p].str + 1, success);
       return reg_val;
-    }
-    else if (tokens[p].type == TK_VAR) {
-      // 变量求值
-      return 0;
     }
     else {
       *success = false;
@@ -187,6 +187,7 @@ word_t eval(int p,int q,bool *success){
     word_t val1 = eval(p, op - 1,success);
     if(!*success)return 0;
     word_t val2 = eval(op + 1, q,success);
+    if(!*success)return 0;
     switch (tokens[op].type) {
       case '+': return val1 + val2;
       case '-': return val1 - val2;
