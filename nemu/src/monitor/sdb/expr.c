@@ -81,7 +81,7 @@ static bool make_token(char *e) {
 
   while (e[position] != '\n') {
     for (i = 0; i < NR_REGEX; i++) {
-      if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 ) {/*&& pmatch.rm_so == 0*/
+      if (regexec(&re[i], e + position, 1, &pmatch, 0) == 0 && pmatch.rm_so == 0) {/**/
         printf("%d\n",position);
         char *substr_start = e + position;
         int substr_len = pmatch.rm_eo;
