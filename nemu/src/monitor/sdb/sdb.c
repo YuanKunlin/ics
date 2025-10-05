@@ -191,7 +191,7 @@ static int cmd_p(char *args){
     printf("Invalid expression\n");
     return 0;
   }
-  printf("%d\n",result);
+  printf("%u\n",result);
   return 0;
 }
 
