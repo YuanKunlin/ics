@@ -67,7 +67,7 @@ typedef struct token {
   char str[32];
 } Token;
 
-static Token tokens[32] __attribute__((used)) = {};
+static Token tokens[300] __attribute__((used)) = {};
 static int nr_token __attribute__((used))  = 0;
 
 static bool make_token(char *e) {
@@ -91,16 +91,16 @@ static bool make_token(char *e) {
             break;
           case TK_DEC:case TK_HEX:case TK_REG:
             tokens[nr_token].type = rules[i].token_type;
-            if(substr_len >= 32)return false;
+            if(substr_len >= 300)return false;
             strncpy(tokens[nr_token].str, substr_start, substr_len);
             tokens[nr_token].str[substr_len] = '\0';
             nr_token++;
-            if(nr_token >= 32)return false;
+            if(nr_token >= 300)return false;
             break;
           default:
             tokens[nr_token].type = rules[i].token_type;
             nr_token++;
-            if(nr_token >= 32)return false;
+            if(nr_token >= 300)return false;
             break;
         }
         break;
