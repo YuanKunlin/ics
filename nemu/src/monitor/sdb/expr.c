@@ -85,7 +85,7 @@ static bool make_token(char *e) {
 
         // Log("match rules[%d] = \"%s\" at position %d with len %d: %.*s",
         //     i, rules[i].regex, position, substr_len, substr_len, substr_start);
-        
+
         position += substr_len;
         switch (rules[i].token_type) {
           case TK_NOTYPE:
@@ -198,7 +198,12 @@ word_t eval(int p,int q,bool *success){
       case '+': return val1 + val2;
       case '-': return val1 - val2;
       case '*': return val1 * val2;
-      case '/': return val1 / val2;
+      case '/': 
+        if(val2 != 0)return val1 / val2;
+        else {
+          *success = false;
+          return 0;
+      }
       default: assert(0);
     }
   }
