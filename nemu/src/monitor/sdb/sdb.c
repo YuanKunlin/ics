@@ -192,10 +192,10 @@ static int cmd_p(char *args){
     printf("Invalid expression\n");
     return 0;
   }
-  printf("%u\n",result);
+  printf("%d\n",result);
   return 0;
 }
-//可能有问题
+
 
 static int cmd_w(char *args){
   if(args==NULL){

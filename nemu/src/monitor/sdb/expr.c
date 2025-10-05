@@ -20,7 +20,6 @@
 enum {
   TK_NOTYPE = 256, TK_EQ,
   TK_DEC, TK_HEX, TK_REG, TK_VAR,
-
 };
 
 static struct rule {
