@@ -179,7 +179,6 @@ static int cmd_x(char *args){
   if(n%4!=0) printf("\n");
   return 0;
 }
-//可能有问题
 
 static int cmd_p(char *args){
   if(args==NULL){
@@ -195,7 +194,6 @@ static int cmd_p(char *args){
   printf("%d\n",result);
   return 0;
 }
-
 
 static int cmd_w(char *args){
   if(args==NULL){
