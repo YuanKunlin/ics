@@ -18,7 +18,7 @@ typedef struct watchpoint {
 // 函数声明
 void init_wp_pool(void);
 WP* new_wp(void);
-bool free_wp(int NO);
+bool free_wp(int n);
 bool check_watchpoints(void);
 void print_watchpoints_info(void);
 

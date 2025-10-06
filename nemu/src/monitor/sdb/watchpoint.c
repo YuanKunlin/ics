@@ -31,11 +31,11 @@ void init_wp_pool() {
   free_ = wp_pool;
 }
 
-bool free_wp(int NO){
+bool free_wp(int n){
   WP *curr = head;
   WP *prev = NULL;
   while(curr!=NULL){
-    if(curr->NO==NO){
+    if(curr->NO== n){
       if(prev==NULL){
         head = curr->next;
       }
@@ -47,9 +47,6 @@ bool free_wp(int NO){
       curr->old_value = 0;
       curr->new_value = 0;
       curr->expr[0] = '\0';
-
-
-      // Add to free list
       curr->next = free_;
       free_ = curr;
       // printf("Watchpoint %d deleted\n", NO);
@@ -95,13 +92,11 @@ void print_watchpoints_info(void){
 
 WP* new_wp(void){
   if(free_==NULL){
-    // printf("No free watchpoints available.\n");
+    assert(0);
     return NULL;
   }
   WP *new_wp = free_;
   free_ = free_->next;
-
-
   new_wp->next = head;
   head = new_wp;
   new_wp->enabled = true;
@@ -113,8 +108,10 @@ WP* new_wp(void){
 bool check_watchpoints(void){
   WP *temp = head;
   bool any_triggered = false;
+  int trigger_count = 0;
+
   while(temp!=NULL){
-    if(temp->enabled){
+    if(temp->enabled && !temp->triggered){
       bool success = true;
       word_t new_value = expr(temp->expr, &success);
       if(!success){
@@ -132,9 +129,12 @@ bool check_watchpoints(void){
     }
     temp = temp->next;
   }
+
+  if (trigger_count > 1) {
+    printf("Multiple watchpoints triggered (%d total)\n", trigger_count);
+  }
+  
   return any_triggered;
 }
 
-
-/* TODO: Implement the functionality of watchpoint */
 

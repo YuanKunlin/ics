@@ -15,6 +15,7 @@
 
 SRCS-y += src/nemu-main.c
 DIRS-y += src/cpu src/monitor src/utils
+# SRCS-y += src/monitor/sdb/watchpoint.c
 DIRS-$(CONFIG_MODE_SYSTEM) += src/memory
 DIRS-BLACKLIST-$(CONFIG_TARGET_AM) += src/monitor/sdb
 
