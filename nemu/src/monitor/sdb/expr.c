@@ -15,10 +15,10 @@
 
 #include <isa.h>
 #include <regex.h>
-
+#include <memory/paddr.h>
 
 enum {
-  TK_NOTYPE = 256, TK_EQ,
+  TK_NOTYPE = 256, TK_EQ,TK_NEQ, TK_AND, TK_OR,
   TK_DEC, TK_HEX, TK_REG,
 };
 
@@ -29,6 +29,9 @@ static struct rule {
   {" +", TK_NOTYPE},
   {"\\+", '+'},
   {"==", TK_EQ},
+  {"!=", TK_NEQ},
+  {"\\|\\|", TK_OR},
+  {"&&", TK_AND},
   {"-", '-'},
   {"\\*", '*'},
   {"/", '/'},
@@ -90,13 +93,27 @@ static bool make_token(char *e) {
         switch (rules[i].token_type) {
           case TK_NOTYPE:
             break;
-          case TK_DEC:case TK_HEX:case TK_REG:
+          case TK_DEC:
+          case TK_HEX:
+          case TK_REG:
             tokens[nr_token].type = rules[i].token_type;
             if(substr_len >= 1024)return false;
             strncpy(tokens[nr_token].str, substr_start, substr_len);
             tokens[nr_token].str[substr_len] = '\0';
             nr_token++;
             if(nr_token >= 1024)return false;
+            break;
+
+          case TK_EQ:
+          case TK_NEQ:
+          case TK_AND:
+          case TK_OR:
+            tokens[nr_token].type = rules[i].token_type;
+            if(substr_len >= 32) return false;
+            strncpy(tokens[nr_token].str, substr_start, substr_len);
+            tokens[nr_token].str[substr_len] = '\0';
+            nr_token++;
+            if(nr_token >= 1024) return false;
             break;
           default:
             tokens[nr_token].type = rules[i].token_type;
@@ -137,6 +154,11 @@ word_t eval(int p,int q,bool *success){
     if (!*success) return 0;
     return -val;
   }
+  else if (tokens[p].type == '*') {
+    word_t addr = eval(p + 1, q, success);
+    if (!*success) return 0;
+    return paddr_read(addr, 4);
+  }
   else if (p == q) {
     if (tokens[p].type == TK_DEC) {
       return atoi(tokens[p].str);
@@ -170,10 +192,21 @@ word_t eval(int p,int q,bool *success){
           case '+':
             op = i;
           case '-':
-            op=(tokens[i - 1].type == '+' || tokens[i - 1].type == '-'
-            || tokens[i - 1].type == '/' || tokens[i - 1].type == '*')?op:i;
+            if(i == p || tokens[i-1].type == '(' ||
+            tokens[i-1].type == '+' || tokens[i-1].type == '-' ||
+            tokens[i-1].type == '*' || tokens[i-1].type == '/' ||
+            tokens[i-1].type == TK_EQ || tokens[i-1].type == TK_NEQ ||
+            tokens[i-1].type == TK_AND || tokens[i-1].type == TK_OR)continue;
+            op = i;
             break;
           case '*':
+            if(i == p || tokens[i-1].type == '(' ||
+            tokens[i-1].type == '+' || tokens[i-1].type == '-' ||
+            tokens[i-1].type == '*' || tokens[i-1].type == '/' ||
+            tokens[i-1].type == TK_EQ || tokens[i-1].type == TK_NEQ ||
+            tokens[i-1].type == TK_AND || tokens[i-1].type == TK_OR)continue; 
+            op = (tokens[op].type == '+' || tokens[op].type == '-')?op:i;
+            break;
           case '/':
             op = (tokens[op].type == '+' || tokens[op].type == '-')?op:i;
             break;
@@ -200,10 +233,11 @@ word_t eval(int p,int q,bool *success){
       case '*': return val1 * val2;
       case '/': 
         if(val2 != 0)return val1 / val2;
-        else {
-          *success = false;
-          return 0;
-      }
+        else {*success = false;return 0;}
+      case TK_EQ: return val1 == val2;
+      case TK_NEQ: return val1 != val2;
+      case TK_AND: return val1 && val2;
+      case TK_OR: return val1 || val2;
       default: assert(0);
     }
   }
