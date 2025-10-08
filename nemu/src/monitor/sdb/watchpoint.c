@@ -123,6 +123,7 @@ bool check_watchpoints(void){
       if(new_value != temp->old_value){
         temp->triggered = true;
         any_triggered = true;
+        trigger_count++; 
         printf("Watchpoint %d triggered: %s changed from 0x%08x to 0x%08x\n", temp->NO, temp->expr, temp->old_value, new_value);
         temp->old_value = new_value; // Update old value
       }
