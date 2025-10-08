@@ -199,13 +199,8 @@ static int cmd_w(char *args){
     printf("Invalid argument\n");
     return 0;
   }
-  char *arg = strtok(NULL, "\n");
-  if(arg==NULL){
-    printf("Invalid argument\n");
-    return 0;
-  }
   bool success = true;
-  word_t result = expr(arg, &success);
+  word_t result = expr(args, &success);
   if(!success){
     printf("Invalid expression\n");
     return 0;
@@ -216,7 +211,7 @@ static int cmd_w(char *args){
     return 0;
   }
   wp->new_value = result;
-  strcpy(wp->expr, arg);
+  strcpy(wp->expr, args);
   printf("Watchpoint %d: %s\n", wp->NO, wp->expr);
   return 0;
 }
