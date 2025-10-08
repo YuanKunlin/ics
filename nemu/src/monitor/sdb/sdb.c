@@ -73,7 +73,6 @@ static struct {
   { "p", "Evaluate expression", cmd_p },
   { "w", "Set a watchpoint", cmd_w },
   { "d", "Delete a watchpoint", cmd_d },
-
 };
 
 #define NR_CMD ARRLEN(cmd_table)
@@ -160,7 +159,7 @@ static int cmd_x(char *args){
     printf("Invalid argument\n");
     return 0;
   }
-  char *arg2 = strtok(NULL, " ");
+  char *arg2 = arg1 + strlen(arg1) + 1;
   if(arg2==NULL){
     printf("Invalid argument\n");
     return 0;
