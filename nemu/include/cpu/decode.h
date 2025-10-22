@@ -12,7 +12,7 @@
 *
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
-
+///home/ykl/ics2025/nemu/include/cpu/decode.h
 #ifndef __CPU_DECODE_H__
 #define __CPU_DECODE_H__
 
