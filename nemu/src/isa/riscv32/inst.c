@@ -32,6 +32,13 @@ enum {
 #define immI() do { *imm = SEXT(BITS(i, 31, 20), 12); } while(0)
 #define immU() do { *imm = SEXT(BITS(i, 31, 12), 20) << 12; } while(0)
 #define immS() do { *imm = (SEXT(BITS(i, 31, 25), 7) << 5) | BITS(i, 11, 7); } while(0)
+#define immB() do { \
+    *imm = (SEXT(BITS(i, 31, 31), 1) << 12) | \
+           (BITS(i, 30, 25) << 5) | \
+           (BITS(i, 11, 8) << 1) | \
+           (BITS(i, 7, 7) << 11); \
+    *imm = SEXT(*imm, 13); \
+} while(0)
 
 static void decode_operand(Decode *s, int *rd, word_t *src1, word_t *src2, word_t *imm, int type) {
   uint32_t i = s->isa.inst;
@@ -91,6 +98,9 @@ static int decode_exec(Decode *s) {
   INSTPAT("0000000 ????? ????? 111 ????? 01100 11", and    , S, R(rd) = src1 & src2);
   INSTPAT("0000000 ????? ????? 110 ????? 01100 11", or     , S, R(rd) = src1 | src2);
   INSTPAT("0000000 ????? ????? 100 ????? 01100 11", xor    , S, R(rd) = src1 ^ src2);
+
+  INSTPAT("??????? ????? ????? 000 ????? 11000 11", beq    , S, if (src1 == src2) s->dnpc = s->pc + imm;);
+  INSTPAT("??????? ????? ????? 001 ????? 11000 11", bne    , S, if (src1 != src2) s->dnpc = s->pc + imm;);
 
   INSTPAT("0000000 ????? ????? 001 ????? 01100 11", sll    , S, R(rd) = src1 << (src2 & 0x1f));
   INSTPAT("0000000 ????? ????? 101 ????? 01100 11", srl    , S, R(rd) = (uint32_t)src1 >> (src2 & 0x1f));
