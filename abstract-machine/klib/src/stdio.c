@@ -5,24 +5,152 @@
 
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
+static int number_to_string(char *out, unsigned long value, int base) {
+  char buffer[32];
+  char *p = buffer + sizeof(buffer) - 1;
+  *p = '\0';
+  
+  const char *digits = "0123456789abcdef";
+  
+  do {
+    *--p = digits[value % base];
+    value /= base;
+  } while (value > 0);
+    
+  char *src = p;
+  while (*src) {
+    *out++ = *src++;
+  }
+  return src - p;
+}
+
+int vsprintf(char *out, const char *fmt, va_list ap) {
+  char *start = out;
+  
+  while (*fmt) {
+    if (*fmt != '%') {
+      *out++ = *fmt++;
+      continue;
+    }
+    
+    fmt++;
+    switch (*fmt) {
+      case 'd': {
+        int value = va_arg(ap, int);
+        if (value < 0) {
+          *out++ = '-';
+          value = -value;
+        }
+        out += number_to_string(out, value, 10);
+        break;
+      }
+      case 'u': {
+        unsigned int value = va_arg(ap, unsigned int);
+        out += number_to_string(out, value, 10);
+        break;
+      }
+      case 'x': {
+        unsigned int value = va_arg(ap, unsigned int);
+        out += number_to_string(out, value, 16);
+        break;
+      }
+      case 's': {
+        char *str = va_arg(ap, char*);
+        while (*str) {
+          *out++ = *str++;
+        }
+        break;
+      }
+      case 'c': {
+        char c = (char)va_arg(ap, int);
+        *out++ = c;
+        break;
+      }
+      case '%': {
+        *out++ = '%';
+        break;
+      }
+      default:
+        *out++ = '%';
+        *out++ = *fmt;
+        break;
+    }
+    fmt++;
+  }
+  
+  *out = '\0';
+  return out - start;
+}
+
+int sprintf(char *out, const char *fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  int result = vsprintf(out, fmt, ap);
+  va_end(ap);
+  return result;
+}
+
 int printf(const char *fmt, ...) {
   panic("Not implemented");
 }
 
-int vsprintf(char *out, const char *fmt, va_list ap) {
-  panic("Not implemented");
-}
-
-int sprintf(char *out, const char *fmt, ...) {
-  panic("Not implemented");
-}
-
 int snprintf(char *out, size_t n, const char *fmt, ...) {
-  panic("Not implemented");
+  va_list ap;
+  va_start(ap, fmt);
+  int result = vsnprintf(out, n, fmt, ap);
+  va_end(ap);
+  return result;
 }
 
 int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
-  panic("Not implemented");
+  if (n == 0) return 0;
+  
+  char *start = out;
+  char *end = out + n - 1;
+  
+  while (*fmt && out < end) {
+    if (*fmt != '%') {
+      *out++ = *fmt++;
+      continue;
+    }
+    
+    fmt++;
+    switch (*fmt) {
+      case 'd': {
+        if (out + 16 > end) goto done;
+        int value = va_arg(ap, int);
+        if (value < 0) {
+          *out++ = '-';
+          value = -value;
+        }
+        out += number_to_string(out, value, 10);
+        break;
+      }
+      case 's': {
+        char *str = va_arg(ap, char*);
+        while (*str && out < end) {
+          *out++ = *str++;
+        }
+        break;
+      }
+      case 'c': {
+        if (out < end) {
+          char c = (char)va_arg(ap, int);
+          *out++ = c;
+        }
+        break;
+      }
+      default:
+        if (out < end) *out++ = '%';
+        if (out < end) *out++ = *fmt;
+        break;
+    }
+    fmt++;
+  }
+  
+done:
+  *out = '\0';
+  return out - start;
 }
 
 #endif
