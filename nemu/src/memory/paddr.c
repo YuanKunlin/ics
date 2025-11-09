@@ -137,12 +137,12 @@ void init_mem() {
 word_t paddr_read(paddr_t addr, int len) {
   word_t data = 0;
 
-#ifdef CONFIG_MTRACE
-  // 调试信息
-  if (addr >= 0x80000000 && addr < 0x80001000) {
-    printf("[MTRACE DEBUG] Read from " FMT_PADDR ", len=%d\n", addr, len);
-  }
-#endif
+// #ifdef CONFIG_MTRACE
+//   // 调试信息
+//   if (addr >= 0x80000000 && addr < 0x80001000) {
+//     printf("[MTRACE DEBUG] Read from " FMT_PADDR ", len=%d\n", addr, len);
+//   }
+// #endif
 
   if (likely(in_pmem(addr))) return pmem_read(addr, len);
   IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
