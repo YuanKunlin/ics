@@ -18,7 +18,7 @@
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
 #include <locale.h>
-// #include "../utils/disasm.c"
+// #include "../utils/disasm.c"(被直接声明函数取代)
 #include "../../monitor/sdb/watchpoint.h"
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
@@ -28,6 +28,7 @@
 #define MAX_INST_TO_PRINT 10
 #define IRINGBUF_SIZE 16
 
+//来自 disasm.c
 void init_disasm();
 void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
 
