@@ -58,6 +58,9 @@ static int cmd_p(char *args);
 static int cmd_w(char *args);
 static int cmd_d(char *args);
 static int cmd_iringbuf(char *args);
+#ifdef CONFIG_MTRACE
+static int cmd_mtrace(char *args);
+#endif
 
 static struct {
   const char *name;
@@ -74,6 +77,9 @@ static struct {
   { "w", "Set a watchpoint", cmd_w },
   { "d", "Delete a watchpoint", cmd_d },
   { "iringbuf", "Display instruction ring buffer", cmd_iringbuf },
+#ifdef CONFIG_MTRACE
+  { "mtrace", "Display memory access trace", cmd_mtrace },
+#endif
 };
 
 #define NR_CMD ARRLEN(cmd_table)
@@ -309,3 +315,16 @@ void init_sdb() {
   /* Initialize the watchpoint pool. */
   init_wp_pool();
 }
+
+#ifdef CONFIG_MTRACE
+static int cmd_mtrace(char *args) {
+  if (args == NULL) {
+    display_mtrace();
+  } else if (strcmp(args, "clear") == 0) {
+    clear_mtrace();
+  } else {
+    printf("Usage: mtrace [clear]\n");
+  }
+  return 0;
+}
+#endif

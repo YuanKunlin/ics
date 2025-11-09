@@ -220,3 +220,33 @@ config RT_CHECK
   default y
 
 endmenu
+
+config MTRACE
+  bool "Enable memory trace"
+  default n
+  help
+    This option enables memory access tracing.
+    When enabled, NEMU will log all memory read/write operations.
+
+if MTRACE
+
+config MTRACE_COND
+  string "Memory trace condition"
+  default "true"
+  help
+    Condition to control mtrace output.
+    Example: "addr >= 0x80000000 && addr < 0x80100000"
+
+config MTRACE_START
+  hex "Memory trace start address"
+  default 0x80000000
+  help
+    Start address for memory trace filtering.
+
+config MTRACE_END  
+  hex "Memory trace end address"
+  default 0x80100000
+  help
+    End address for memory trace filtering.
+    
+endif

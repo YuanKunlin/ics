@@ -24,6 +24,91 @@ static uint8_t *pmem = NULL;
 static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 #endif
 
+#ifdef CONFIG_MTRACE
+#include <monitor/monitor.h>
+
+#define MTRACE_BUF_SIZE 64
+
+typedef struct {
+  vaddr_t addr;
+  uint32_t data;
+  uint8_t len;
+  bool is_write;
+  vaddr_t pc;
+} MTraceEntry;
+
+static struct {
+  MTraceEntry entries[MTRACE_BUF_SIZE];
+  int head;
+  int count;
+} mtrace_buf;
+
+static void init_mtrace() {
+  mtrace_buf.head = 0;
+  mtrace_buf.count = 0;
+}
+
+static void mtrace_record(vaddr_t addr, uint32_t data, uint8_t len, bool is_write) {
+  if (mtrace_buf.count >= MTRACE_BUF_SIZE) return;
+    
+  MTraceEntry *entry = &mtrace_buf.entries[mtrace_buf.head];
+  entry->addr = addr;
+  entry->data = data;
+  entry->len = len;
+  entry->is_write = is_write;
+  entry->pc = cpu.pc;  // 使用当前 PC
+    
+  mtrace_buf.head = (mtrace_buf.head + 1) % MTRACE_BUF_SIZE;
+  mtrace_buf.count++;
+}
+
+// 检查 mtrace 条件
+static bool mtrace_cond(vaddr_t addr) {
+#ifdef CONFIG_MTRACE_COND
+  // 使用配置的条件
+  return eval_mtrace_cond(addr);
+#else
+  // 默认使用地址范围条件
+  return (addr >= CONFIG_MTRACE_START && addr < CONFIG_MTRACE_END);
+#endif
+}
+
+// 显示 mtrace 缓冲区
+void display_mtrace() {
+  if (mtrace_buf.count == 0) {
+    printf("Memory trace buffer is empty.\n");
+    return;
+  }
+    
+  printf("Memory trace (%d entries):\n", mtrace_buf.count);
+  printf("%-6s %-10s %-4s %-10s %s\n", 
+     "Type", "Address", "Len", "Data", "PC");
+  printf("------ ---------- ---- ---------- ----------\n");
+    
+  int start = mtrace_buf.head - mtrace_buf.count;
+  if (start < 0) start += MTRACE_BUF_SIZE;
+    
+  for (int i = 0; i < mtrace_buf.count; i++) {
+    int idx = (start + i) % MTRACE_BUF_SIZE;
+    MTraceEntry *entry = &mtrace_buf.entries[idx];
+        
+    printf("%-6s " FMT_WORD " %4d %10x " FMT_WORD "\n",
+               entry->is_write ? "WRITE" : "READ",
+               entry->addr,
+               entry->len,
+               entry->data,
+               entry->pc);
+    }
+}
+
+void clear_mtrace() {
+  init_mtrace();
+  printf("Memory trace cleared.\n");
+}
+
+#endif
+
+
 uint8_t* guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
 
@@ -54,6 +139,11 @@ word_t paddr_read(paddr_t addr, int len) {
   if (likely(in_pmem(addr))) return pmem_read(addr, len);
   IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
+#ifdef CONFIG_MTRACE
+  if (mtrace_cond(addr)) {
+    mtrace_record(addr, data, len, false);
+  }
+#endif
   return 0;
 }
 
@@ -61,4 +151,9 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
+#ifdef CONFIG_MTRACE
+  if (mtrace_cond(addr)) {
+    mtrace_record(addr, data, len, true);
+  }
+#endif
 }
