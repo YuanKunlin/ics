@@ -154,7 +154,7 @@ void init_mem() {
 
 word_t paddr_read(paddr_t addr, int len) {
   word_t data = 0;
-
+  printf("[PADDR_READ FORCE] addr=" FMT_PADDR ", len=%d\n", addr, len);
 // #ifdef CONFIG_MTRACE
 //   // 调试信息
 //   if (addr >= 0x80000000 && addr < 0x80001000) {
@@ -167,30 +167,22 @@ word_t paddr_read(paddr_t addr, int len) {
   out_of_bound(addr);
 
 #ifdef CONFIG_MTRACE
-    printf("[PADDR_READ] Before mtrace_cond check\n");
-    if (mtrace_cond(addr)) {
-        printf("[PADDR_READ] Calling mtrace_record\n");
-        mtrace_record(addr, data, len, false);
-    } else {
-        printf("[PADDR_READ] Filtered by mtrace_cond\n");
-    }
+    printf("[PADDR_READ FORCE] MTRACE enabled, calling record\n");
+    mtrace_record(addr, data, len, false);
 #endif
 
   return data;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
+  printf("[PADDR_WRITE FORCE] addr=" FMT_PADDR ", len=%d, data=0x%x\n", addr, len, data);
+
   if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
 
 #ifdef CONFIG_MTRACE
-    printf("[PADDR_WRITE] Before mtrace_cond check\n");
-    if (mtrace_cond(addr)) {
-        printf("[PADDR_WRITE] Calling mtrace_record\n");
-        mtrace_record(addr, data, len, true);
-    } else {
-        printf("[PADDR_WRITE] Filtered by mtrace_cond\n");
-    }
+    printf("[PADDR_WRITE FORCE] MTRACE enabled, calling record\n");
+    mtrace_record(addr, data, len, true);
 #endif
 }
