@@ -25,7 +25,6 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 #endif
 
 #ifdef CONFIG_MTRACE
-static bool mtrace_cond(paddr_t addr);
 #define MTRACE_BUF_SIZE 64
 
 typedef struct {
@@ -47,51 +46,29 @@ void init_mtrace() {
   mtrace_buf.count = 0;
 }
 
-static void mtrace_record(vaddr_t addr, uint32_t data, uint8_t len, bool is_write) {
-  // if (mtrace_buf.count >= MTRACE_BUF_SIZE) return;
-  printf("[MTRACE RECORD] Attempting to record %s " FMT_PADDR " len=%d data=0x%x\n", 
-           is_write ? "WRITE" : "READ", addr, len, data);
-    
-    // 检查条件
-    if (!mtrace_cond(addr)) {
-        printf("[MTRACE RECORD] Filtered by condition\n");
-        return;
-    }
-    
-    if (mtrace_buf.count >= MTRACE_BUF_SIZE) {
-        printf("[MTRACE RECORD] Buffer full\n");
-        return;
-    }
+static bool mtrace_cond(paddr_t addr) {
+#ifdef CONFIG_MTRACE_COND
+  return (addr >= CONFIG_MTRACE_START && addr < CONFIG_MTRACE_END);
+#else
+  return true;
+#endif
+}
+
+static void mtrace_record(paddr_t addr, uint32_t data, uint8_t len, bool is_write) {
+  if (!mtrace_cond(addr) || mtrace_buf.count >= MTRACE_BUF_SIZE) return;
     
   MTraceEntry *entry = &mtrace_buf.entries[mtrace_buf.head];
   entry->addr = addr;
   entry->data = data;
   entry->len = len;
   entry->is_write = is_write;
-  entry->pc = cpu.pc;  // 使用当前 PC
+  entry->pc = cpu.pc;
     
   mtrace_buf.head = (mtrace_buf.head + 1) % MTRACE_BUF_SIZE;
   mtrace_buf.count++;
 }
 
-// 检查 mtrace 条件
-static bool mtrace_cond(paddr_t addr) {
-#ifdef CONFIG_MTRACE_COND
-  bool result = (addr >= CONFIG_MTRACE_START && addr < CONFIG_MTRACE_END);
-    printf("[MTRACE COND] addr=" FMT_PADDR ", result=%d\n", addr, result);
-  // return result;
-  return true;
-#else
-  // 如果没有配置条件，默认记录所有访问
-  printf("[MTRACE COND] No condition, recording all\n");
-  return true;
-#endif
-}
-
-// 显示 mtrace 缓冲区
 void display_mtrace() {
-  printf("[MTRACE DISPLAY] count=%d, head=%d\n", mtrace_buf.count, mtrace_buf.head);
-
   if (mtrace_buf.count == 0) {
     printf("Memory trace buffer is empty.\n");
     return;
@@ -99,7 +76,7 @@ void display_mtrace() {
     
   printf("Memory trace (%d entries):\n", mtrace_buf.count);
   printf("%-6s %-10s %-4s %-10s %s\n", 
-     "Type", "Address", "Len", "Data", "PC");
+         "Type", "Address", "Len", "Data", "PC");
   printf("------ ---------- ---- ---------- ----------\n");
     
   int start = mtrace_buf.head - mtrace_buf.count;
@@ -110,12 +87,12 @@ void display_mtrace() {
     MTraceEntry *entry = &mtrace_buf.entries[idx];
         
     printf("%-6s " FMT_WORD " %4d %10x " FMT_WORD "\n",
-               entry->is_write ? "WRITE" : "READ",
-               entry->addr,
-               entry->len,
-               entry->data,
-               entry->pc);
-    }
+           entry->is_write ? "WRITE" : "READ",
+           entry->addr,
+           entry->len,
+           entry->data,
+           entry->pc);
+  }
 }
 
 void clear_mtrace() {
@@ -124,7 +101,6 @@ void clear_mtrace() {
 }
 
 #endif
-
 
 uint8_t* guest_to_host(paddr_t paddr) { return pmem + paddr - CONFIG_MBASE; }
 paddr_t host_to_guest(uint8_t *haddr) { return haddr - pmem + CONFIG_MBASE; }
@@ -140,7 +116,7 @@ static void pmem_write(paddr_t addr, int len, word_t data) {
 
 static void out_of_bound(paddr_t addr) {
   panic("address = " FMT_PADDR " is out of bound of pmem [" FMT_PADDR ", " FMT_PADDR "] at pc = " FMT_WORD,
-      addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
+        addr, PMEM_LEFT, PMEM_RIGHT, cpu.pc);
 }
 
 void init_mem() {
@@ -154,17 +130,13 @@ void init_mem() {
 
 word_t paddr_read(paddr_t addr, int len) {
   word_t data = 0;
-  printf("[PADDR_READ FORCE] addr=" FMT_PADDR ", len=%d\n", addr, len);
 
-  // 先执行内存读取
   if (likely(in_pmem(addr))) {
     data = pmem_read(addr, len);
-    printf("[PADDR_READ FORCE] PMEM read completed, data=0x%x\n", data);
   } 
 #ifdef CONFIG_DEVICE
   else {
     data = mmio_read(addr, len);
-    printf("[PADDR_READ FORCE] MMIO read completed, data=0x%x\n", data);
   }
 #else
   else {
@@ -172,9 +144,7 @@ word_t paddr_read(paddr_t addr, int len) {
   }
 #endif
 
-  // 然后记录到 mtrace
 #ifdef CONFIG_MTRACE
-  printf("[PADDR_READ FORCE] MTRACE enabled, calling record\n");
   mtrace_record(addr, data, len, false);
 #endif
 
@@ -182,17 +152,12 @@ word_t paddr_read(paddr_t addr, int len) {
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
-  printf("[PADDR_WRITE FORCE] addr=" FMT_PADDR ", len=%d, data=0x%x\n", addr, len, data);
-
-  // 先执行内存写入
   if (likely(in_pmem(addr))) { 
     pmem_write(addr, len, data);
-    printf("[PADDR_WRITE FORCE] PMEM write completed\n");
   }
 #ifdef CONFIG_DEVICE
   else {
     mmio_write(addr, len, data);
-    printf("[PADDR_WRITE FORCE] MMIO write completed\n");
   }
 #else
   else {
@@ -200,9 +165,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   }
 #endif
 
-  // 然后记录到 mtrace
 #ifdef CONFIG_MTRACE
-  printf("[PADDR_WRITE FORCE] MTRACE enabled, calling record\n");
   mtrace_record(addr, data, len, true);
 #endif
 }
