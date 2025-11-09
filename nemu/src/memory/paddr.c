@@ -79,7 +79,8 @@ static bool mtrace_cond(paddr_t addr) {
 #ifdef CONFIG_MTRACE_COND
   bool result = (addr >= CONFIG_MTRACE_START && addr < CONFIG_MTRACE_END);
     printf("[MTRACE COND] addr=" FMT_PADDR ", result=%d\n", addr, result);
-  return result;
+  // return result;
+  return true;
 #else
   // 如果没有配置条件，默认记录所有访问
   printf("[MTRACE COND] No condition, recording all\n");
@@ -166,13 +167,16 @@ word_t paddr_read(paddr_t addr, int len) {
   out_of_bound(addr);
 
 #ifdef CONFIG_MTRACE
-  printf("[MTRACE] Calling mtrace_record for read\n");
-  if (mtrace_cond(addr)) {
-    mtrace_record(addr, data, len, false);
-  }
+    printf("[PADDR_READ] Before mtrace_cond check\n");
+    if (mtrace_cond(addr)) {
+        printf("[PADDR_READ] Calling mtrace_record\n");
+        mtrace_record(addr, data, len, false);
+    } else {
+        printf("[PADDR_READ] Filtered by mtrace_cond\n");
+    }
 #endif
 
-  return 0;
+  return data;
 }
 
 void paddr_write(paddr_t addr, int len, word_t data) {
@@ -181,8 +185,12 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   out_of_bound(addr);
 
 #ifdef CONFIG_MTRACE
-  if (mtrace_cond(addr)) {
-    mtrace_record(addr, data, len, true);
-  }
+    printf("[PADDR_WRITE] Before mtrace_cond check\n");
+    if (mtrace_cond(addr)) {
+        printf("[PADDR_WRITE] Calling mtrace_record\n");
+        mtrace_record(addr, data, len, true);
+    } else {
+        printf("[PADDR_WRITE] Filtered by mtrace_cond\n");
+    }
 #endif
 }
