@@ -15,6 +15,7 @@
 
 #include <isa.h>
 #include <memory/paddr.h>
+#include <debug.h>
 
 void init_rand();
 void init_log(const char *log_file);
@@ -127,6 +128,8 @@ void init_monitor(int argc, char *argv[]) {
   /* Initialize the simple debugger. */
   init_sdb();
 
+  init_iringbuf();
+  
   IFDEF(CONFIG_ITRACE, init_disasm());
 
   /* Display welcome message. */

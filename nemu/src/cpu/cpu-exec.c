@@ -14,9 +14,11 @@
 ***************************************************************************************/
 
 #include <cpu/cpu.h>
+#include <cpu/ifetch.h>
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
 #include <locale.h>
+// #include "../utils/disasm.c"
 #include "../../monitor/sdb/watchpoint.h"
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
@@ -24,11 +26,54 @@
  * You can modify this value as you want.
  */
 #define MAX_INST_TO_PRINT 10
+#define IRINGBUF_SIZE 16
+
+void init_disasm();
+void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
 
 CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer = 0; // unit: us
 static bool g_print_step = false;
+
+typedef struct {
+  vaddr_t pc;
+  uint32_t inst;
+  char disasm[64];
+} IRingBufEntry;
+
+static struct {
+  IRingBufEntry entries[IRINGBUF_SIZE];
+  int head;
+  int count;
+  bool enabled;
+} iringbuf;
+
+void init_iringbuf() {
+  iringbuf.head = 0;
+  iringbuf.count = 0;
+  iringbuf.enabled = false;
+  memset(iringbuf.entries, 0, sizeof(iringbuf.entries));
+}
+
+static void iringbuf_record(vaddr_t pc, uint32_t inst) {
+  if (!iringbuf.enabled) return;
+
+  IRingBufEntry *entry = &iringbuf.entries[iringbuf.head];
+  entry->pc = pc;
+  entry->inst = inst;
+  
+  // 使用现有的反汇编功能
+  uint8_t code[4];
+  *(uint32_t *)code = inst;
+  disassemble(entry->disasm, sizeof(entry->disasm), pc, code, 4);
+  
+  // 更新环形缓冲区指针
+  iringbuf.head = (iringbuf.head + 1) % IRINGBUF_SIZE;
+  if (iringbuf.count < IRINGBUF_SIZE) {
+    iringbuf.count++;
+  }
+}
 
 void device_update();
 
@@ -74,7 +119,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
   memset(p, ' ', space_len);
   p += space_len;
 
-  void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
+  // void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
   disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
       MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst, ilen);
 #endif
@@ -83,6 +128,11 @@ static void exec_once(Decode *s, vaddr_t pc) {
 static void execute(uint64_t n) {
   Decode s;
   for (;n > 0; n --) {
+    if (iringbuf.enabled) {
+      vaddr_t snpc = cpu.pc;
+      uint32_t inst = inst_fetch(&snpc, 4);
+      iringbuf_record(cpu.pc, inst);
+    }
     exec_once(&s, cpu.pc);
     g_nr_guest_inst ++;
     trace_and_difftest(&s, cpu.pc);
@@ -134,4 +184,40 @@ void cpu_exec(uint64_t n) {
       // fall through
     case NEMU_QUIT: statistic();
   }
+}
+
+
+void display_iringbuf() {
+  if (iringbuf.count == 0) {
+    printf("Instruction ring buffer is empty.\n");
+    return;
+  }
+  
+  printf("Instruction ring buffer (%d/%d entries):\n", 
+       iringbuf.count, IRINGBUF_SIZE);
+    
+  // 计算起始位置
+  int start = iringbuf.head - iringbuf.count;
+  if (start < 0) start += IRINGBUF_SIZE;
+  
+  for (int i = 0; i < iringbuf.count; i++) {
+    int idx = (start + i) % IRINGBUF_SIZE;
+    IRingBufEntry *entry = &iringbuf.entries[idx];
+    printf("[%2d] " FMT_WORD ": %08x %s\n", 
+           i, entry->pc, entry->inst, entry->disasm);
+  }
+}
+
+void enable_iringbuf(bool enable) {
+  iringbuf.enabled = enable;
+  printf("Instruction ring buffer %s.\n", enable ? "enabled" : "disabled");
+}
+
+void clear_iringbuf() {
+  init_iringbuf();
+  printf("Instruction ring buffer cleared.\n");
+}
+
+bool get_iringbuf_status() {
+  return iringbuf.enabled;
 }

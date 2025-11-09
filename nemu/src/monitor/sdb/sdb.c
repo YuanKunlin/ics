@@ -57,7 +57,7 @@ static int cmd_x(char *args);
 static int cmd_p(char *args);
 static int cmd_w(char *args);
 static int cmd_d(char *args);
-
+static int cmd_iringbuf(char *args);
 
 static struct {
   const char *name;
@@ -73,6 +73,7 @@ static struct {
   { "p", "Evaluate expression", cmd_p },
   { "w", "Set a watchpoint", cmd_w },
   { "d", "Delete a watchpoint", cmd_d },
+  { "iringbuf", "Display instruction ring buffer", cmd_iringbuf },
 };
 
 #define NR_CMD ARRLEN(cmd_table)
@@ -238,6 +239,26 @@ static int cmd_d(char *args){
   return 0;
 }
 
+static int cmd_iringbuf(char *args){
+  if (args == NULL) {
+    display_iringbuf();
+    return 0;
+  }
+  if (strcmp(args, "on") == 0) {
+    enable_iringbuf(true);
+  } else if (strcmp(args, "off") == 0) {
+    enable_iringbuf(false);
+  } else if (strcmp(args, "clear") == 0) {
+    clear_iringbuf();
+  } else if (strcmp(args, "status") == 0) {
+    printf("Instruction ring buffer is %s.\n", 
+      get_iringbuf_status() ? "enabled" : "disabled");
+  } else {
+    printf("Usage: iringbuf [on|off|clear|status]\n");
+  }
+    
+  return 0;
+}
 
 void sdb_set_batch_mode() {
   is_batch_mode = true;
