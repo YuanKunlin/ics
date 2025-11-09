@@ -25,7 +25,7 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 #endif
 
 #ifdef CONFIG_MTRACE
-
+static bool mtrace_cond(paddr_t addr);
 #define MTRACE_BUF_SIZE 64
 
 typedef struct {
@@ -48,7 +48,20 @@ void init_mtrace() {
 }
 
 static void mtrace_record(vaddr_t addr, uint32_t data, uint8_t len, bool is_write) {
-  if (mtrace_buf.count >= MTRACE_BUF_SIZE) return;
+  // if (mtrace_buf.count >= MTRACE_BUF_SIZE) return;
+  printf("[MTRACE RECORD] Attempting to record %s " FMT_PADDR " len=%d data=0x%x\n", 
+           is_write ? "WRITE" : "READ", addr, len, data);
+    
+    // 检查条件
+    if (!mtrace_cond(addr)) {
+        printf("[MTRACE RECORD] Filtered by condition\n");
+        return;
+    }
+    
+    if (mtrace_buf.count >= MTRACE_BUF_SIZE) {
+        printf("[MTRACE RECORD] Buffer full\n");
+        return;
+    }
     
   MTraceEntry *entry = &mtrace_buf.entries[mtrace_buf.head];
   entry->addr = addr;
@@ -64,16 +77,20 @@ static void mtrace_record(vaddr_t addr, uint32_t data, uint8_t len, bool is_writ
 // 检查 mtrace 条件
 static bool mtrace_cond(paddr_t addr) {
 #ifdef CONFIG_MTRACE_COND
-  // 暂时简化实现，直接使用地址范围
-  return (addr >= CONFIG_MTRACE_START && addr < CONFIG_MTRACE_END);
+  bool result = (addr >= CONFIG_MTRACE_START && addr < CONFIG_MTRACE_END);
+    printf("[MTRACE COND] addr=" FMT_PADDR ", result=%d\n", addr, result);
+  return result;
 #else
   // 如果没有配置条件，默认记录所有访问
+  printf("[MTRACE COND] No condition, recording all\n");
   return true;
 #endif
 }
 
 // 显示 mtrace 缓冲区
 void display_mtrace() {
+  printf("[MTRACE DISPLAY] count=%d, head=%d\n", mtrace_buf.count, mtrace_buf.head);
+
   if (mtrace_buf.count == 0) {
     printf("Memory trace buffer is empty.\n");
     return;
@@ -149,6 +166,7 @@ word_t paddr_read(paddr_t addr, int len) {
   out_of_bound(addr);
 
 #ifdef CONFIG_MTRACE
+  printf("[MTRACE] Calling mtrace_record for read\n");
   if (mtrace_cond(addr)) {
     mtrace_record(addr, data, len, false);
   }
