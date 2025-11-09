@@ -133,7 +133,7 @@ void init_monitor(int argc, char *argv[]) {
   IFDEF(CONFIG_ITRACE, init_disasm());
 
 #ifdef CONFIG_MTRACE
-    init_mtrace();
+  init_mtrace();
 #endif
 
   /* Display welcome message. */

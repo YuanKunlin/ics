@@ -25,7 +25,6 @@ static uint8_t pmem[CONFIG_MSIZE] PG_ALIGN = {};
 #endif
 
 #ifdef CONFIG_MTRACE
-#include <monitor/monitor.h>
 
 #define MTRACE_BUF_SIZE 64
 
@@ -43,7 +42,7 @@ static struct {
   int count;
 } mtrace_buf;
 
-static void init_mtrace() {
+void init_mtrace() {
   mtrace_buf.head = 0;
   mtrace_buf.count = 0;
 }
@@ -63,13 +62,13 @@ static void mtrace_record(vaddr_t addr, uint32_t data, uint8_t len, bool is_writ
 }
 
 // 检查 mtrace 条件
-static bool mtrace_cond(vaddr_t addr) {
+static bool mtrace_cond(paddr_t addr) {
 #ifdef CONFIG_MTRACE_COND
-  // 使用配置的条件
-  return eval_mtrace_cond(addr);
-#else
-  // 默认使用地址范围条件
+  // 暂时简化实现，直接使用地址范围
   return (addr >= CONFIG_MTRACE_START && addr < CONFIG_MTRACE_END);
+#else
+  // 如果没有配置条件，默认记录所有访问
+  return true;
 #endif
 }
 
@@ -136,6 +135,9 @@ void init_mem() {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
+#ifdef CONFIG_MTRACE
+  word_t data;
+#endif
   if (likely(in_pmem(addr))) return pmem_read(addr, len);
   IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
