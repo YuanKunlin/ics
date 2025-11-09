@@ -135,17 +135,25 @@ void init_mem() {
 }
 
 word_t paddr_read(paddr_t addr, int len) {
+  word_t data = 0;
+
 #ifdef CONFIG_MTRACE
-  word_t data;
+  // 调试信息
+  if (addr >= 0x80000000 && addr < 0x80001000) {
+    printf("[MTRACE DEBUG] Read from " FMT_PADDR ", len=%d\n", addr, len);
+  }
 #endif
+
   if (likely(in_pmem(addr))) return pmem_read(addr, len);
   IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
   out_of_bound(addr);
+
 #ifdef CONFIG_MTRACE
   if (mtrace_cond(addr)) {
     mtrace_record(addr, data, len, false);
   }
 #endif
+
   return 0;
 }
 
@@ -153,6 +161,7 @@ void paddr_write(paddr_t addr, int len, word_t data) {
   if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
   IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
   out_of_bound(addr);
+
 #ifdef CONFIG_MTRACE
   if (mtrace_cond(addr)) {
     mtrace_record(addr, data, len, true);
