@@ -155,20 +155,27 @@ void init_mem() {
 word_t paddr_read(paddr_t addr, int len) {
   word_t data = 0;
   printf("[PADDR_READ FORCE] addr=" FMT_PADDR ", len=%d\n", addr, len);
-// #ifdef CONFIG_MTRACE
-//   // 调试信息
-//   if (addr >= 0x80000000 && addr < 0x80001000) {
-//     printf("[MTRACE DEBUG] Read from " FMT_PADDR ", len=%d\n", addr, len);
-//   }
-// #endif
 
-  if (likely(in_pmem(addr))) return pmem_read(addr, len);
-  IFDEF(CONFIG_DEVICE, return mmio_read(addr, len));
-  out_of_bound(addr);
+  // 先执行内存读取
+  if (likely(in_pmem(addr))) {
+    data = pmem_read(addr, len);
+    printf("[PADDR_READ FORCE] PMEM read completed, data=0x%x\n", data);
+  } 
+#ifdef CONFIG_DEVICE
+  else {
+    data = mmio_read(addr, len);
+    printf("[PADDR_READ FORCE] MMIO read completed, data=0x%x\n", data);
+  }
+#else
+  else {
+    out_of_bound(addr);
+  }
+#endif
 
+  // 然后记录到 mtrace
 #ifdef CONFIG_MTRACE
-    printf("[PADDR_READ FORCE] MTRACE enabled, calling record\n");
-    mtrace_record(addr, data, len, false);
+  printf("[PADDR_READ FORCE] MTRACE enabled, calling record\n");
+  mtrace_record(addr, data, len, false);
 #endif
 
   return data;
@@ -177,12 +184,25 @@ word_t paddr_read(paddr_t addr, int len) {
 void paddr_write(paddr_t addr, int len, word_t data) {
   printf("[PADDR_WRITE FORCE] addr=" FMT_PADDR ", len=%d, data=0x%x\n", addr, len, data);
 
-  if (likely(in_pmem(addr))) { pmem_write(addr, len, data); return; }
-  IFDEF(CONFIG_DEVICE, mmio_write(addr, len, data); return);
-  out_of_bound(addr);
+  // 先执行内存写入
+  if (likely(in_pmem(addr))) { 
+    pmem_write(addr, len, data);
+    printf("[PADDR_WRITE FORCE] PMEM write completed\n");
+  }
+#ifdef CONFIG_DEVICE
+  else {
+    mmio_write(addr, len, data);
+    printf("[PADDR_WRITE FORCE] MMIO write completed\n");
+  }
+#else
+  else {
+    out_of_bound(addr);
+  }
+#endif
 
+  // 然后记录到 mtrace
 #ifdef CONFIG_MTRACE
-    printf("[PADDR_WRITE FORCE] MTRACE enabled, calling record\n");
-    mtrace_record(addr, data, len, true);
+  printf("[PADDR_WRITE FORCE] MTRACE enabled, calling record\n");
+  mtrace_record(addr, data, len, true);
 #endif
 }
