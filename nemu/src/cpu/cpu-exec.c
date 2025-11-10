@@ -67,11 +67,11 @@ static void ftrace_push(vaddr_t call_pc, vaddr_t func_addr) {
   ftrace.stack[ftrace.top].func_addr = func_addr;
   ftrace.stack[ftrace.top].func_name = find_function_name(func_addr);
     
-  // 输出函数调用信息
+  // 输出函数调用
   if (ftrace.stack[ftrace.top].func_name) {
+    printf(FMT_WORD ": ", call_pc);
     for (int i = 0; i <= ftrace.top; i++) printf("  ");
-    printf("call [%s] at " FMT_WORD "\n", 
-       ftrace.stack[ftrace.top].func_name, call_pc);
+    printf("call [%s@" FMT_WORD "]\n", ftrace.stack[ftrace.top].func_name, func_addr);
   }
 }
 
