@@ -62,7 +62,9 @@ static int cmd_iringbuf(char *args);
 #ifdef CONFIG_MTRACE
 static int cmd_mtrace(char *args);
 #endif
-
+#ifdef CONFIG_FTRACE
+static int cmd_ftrace(char *args);
+#endif
 static struct {
   const char *name;
   const char *description;
@@ -80,6 +82,9 @@ static struct {
   { "iringbuf", "Display instruction ring buffer", cmd_iringbuf },
 #ifdef CONFIG_MTRACE
   { "mtrace", "Display memory access trace", cmd_mtrace },
+#endif
+#ifdef CONFIG_FTRACE
+  { "ftrace", "Display function call trace", cmd_ftrace },
 #endif
 };
 
@@ -327,5 +332,20 @@ static int cmd_mtrace(char *args) {
     printf("Usage: mtrace [clear]\n");
   }
   return 0;
+}
+#endif
+
+#ifdef CONFIG_FTRACE
+static int cmd_ftrace(char *args) {
+    if (args == NULL) {
+        display_ftrace();
+    } else if (strcmp(args, "on") == 0) {
+        enable_ftrace(true);
+    } else if (strcmp(args, "off") == 0) {
+        enable_ftrace(false);
+    } else {
+        printf("Usage: ftrace [on|off]\n");
+    }
+    return 0;
 }
 #endif

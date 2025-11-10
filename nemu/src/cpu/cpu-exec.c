@@ -20,17 +20,135 @@
 #include <locale.h>
 // #include "../utils/disasm.c"(被直接声明函数取代)
 #include "../../monitor/sdb/watchpoint.h"
+#include "../isa/loongarch32r/local-include/reg.h"
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
  * This is useful when you use the `si' command.
  * You can modify this value as you want.
  */
+#define R(i) gpr(i)
 #define MAX_INST_TO_PRINT 10
 #define IRINGBUF_SIZE 16
 
 //来自 disasm.c
 void init_disasm();
 void disassemble(char *str, int size, uint64_t pc, uint8_t *code, int nbyte);
+
+#ifdef CONFIG_FTRACE
+#include <utils/elf.h>
+
+#define FTRACE_DEPTH 32
+
+typedef struct {
+  vaddr_t call_pc;
+  vaddr_t func_addr;
+  const char *func_name;
+} FuncCall;
+
+static struct {
+  FuncCall stack[FTRACE_DEPTH];
+  int top;
+  bool enabled;
+} ftrace;
+
+void init_ftrace_system() {
+  ftrace.top = -1;
+  ftrace.enabled = false;
+}
+
+static void ftrace_push(vaddr_t call_pc, vaddr_t func_addr) {
+  if (ftrace.top >= FTRACE_DEPTH - 1) {
+    printf("Ftrace stack overflow!\n");
+    return;
+  }
+    
+  ftrace.top++;
+  ftrace.stack[ftrace.top].call_pc = call_pc;
+  ftrace.stack[ftrace.top].func_addr = func_addr;
+  ftrace.stack[ftrace.top].func_name = find_function_name(func_addr);
+    
+  // 输出函数调用信息
+  if (ftrace.stack[ftrace.top].func_name) {
+    for (int i = 0; i <= ftrace.top; i++) printf("  ");
+    printf("call [%s] at " FMT_WORD "\n", 
+       ftrace.stack[ftrace.top].func_name, call_pc);
+  }
+}
+
+static void ftrace_pop(vaddr_t ret_pc) {
+  if (ftrace.top < 0) return;
+    
+  if (ftrace.stack[ftrace.top].func_name) {
+    for (int i = 0; i <= ftrace.top; i++) printf("  ");
+    printf("ret [%s] to " FMT_WORD "\n", 
+       ftrace.stack[ftrace.top].func_name, ret_pc);
+  }
+    
+  ftrace.top--;
+}
+
+// 检查是否是函数调用/返回
+static void check_ftrace(Decode *s) {
+  if (!ftrace.enabled) return;
+    
+  uint32_t inst = s->isa.inst;
+  uint8_t opcode = BITS(inst, 6, 0);
+  uint8_t funct3 = BITS(inst, 14, 12);
+    
+    // 检查 jal 指令（函数调用）
+  if (opcode == 0x6f) { // jal
+    vaddr_t target = s->pc + SEXT(BITS(inst, 31, 31) << 20 | 
+                                   BITS(inst, 30, 21) << 1 | 
+                                   BITS(inst, 20, 20) << 11 | 
+                                   BITS(inst, 19, 12) << 12, 21);
+        
+    // 如果跳转目标是已知函数，记录调用
+    const char *func_name = find_function_name(target);
+    if (func_name) {
+      ftrace_push(s->pc, target);
+    }
+  }
+  // 检查 jalr 指令（函数返回或间接调用）
+  else if (opcode == 0x67 && funct3 == 0x0) { // jalr
+    int rd = BITS(inst, 11, 7);
+    int rs1 = BITS(inst, 19, 15);
+    word_t imm = SEXT(BITS(inst, 31, 20), 12);
+        
+    // 如果是 ret 指令 (jalr x0, x1, 0)
+    if (rd == 0 && rs1 == 1 && imm == 0) {
+      ftrace_pop(s->dnpc);
+    }
+    // 检查是否是函数调用
+    else if (rd != 0) {
+      word_t target = (R(rs1) + imm) & ~1;
+      const char *func_name = find_function_name(target);
+      if (func_name) {
+        ftrace_push(s->pc, target);
+      }
+    }
+  }
+}
+
+void display_ftrace() {
+  if (ftrace.top < 0) {
+    printf("Function call stack is empty.\n");
+    return;
+  }
+    
+  printf("Function call stack (%d frames):\n", ftrace.top + 1);
+  for (int i = 0; i <= ftrace.top; i++) {
+    printf("#%d " FMT_WORD " in %s\n", 
+           i, ftrace.stack[i].func_addr,
+           ftrace.stack[i].func_name ? ftrace.stack[i].func_name : "unknown");
+  }
+}
+
+void enable_ftrace(bool enable) {
+  ftrace.enabled = enable;
+  printf("Function trace %s.\n", enable ? "enabled" : "disabled");
+}
+
+#endif
 
 CPU_state cpu = {};
 uint64_t g_nr_guest_inst = 0;
@@ -100,6 +218,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
   s->snpc = pc;
   isa_exec_once(s);
   cpu.pc = s->dnpc;
+
 #ifdef CONFIG_ITRACE
   char *p = s->logbuf;
   p += snprintf(p, sizeof(s->logbuf), FMT_WORD ":", s->pc);
@@ -124,6 +243,7 @@ static void exec_once(Decode *s, vaddr_t pc) {
   disassemble(p, s->logbuf + sizeof(s->logbuf) - p,
       MUXDEF(CONFIG_ISA_x86, s->snpc, s->pc), (uint8_t *)&s->isa.inst, ilen);
 #endif
+
 }
 
 static void execute(uint64_t n) {
@@ -135,6 +255,11 @@ static void execute(uint64_t n) {
       iringbuf_record(cpu.pc, inst);
     }
     exec_once(&s, cpu.pc);
+
+#ifdef CONFIG_FTRACE
+    check_ftrace(&s);
+#endif
+
     g_nr_guest_inst ++;
     trace_and_difftest(&s, cpu.pc);
     if (nemu_state.state != NEMU_RUNNING) break;
@@ -222,3 +347,4 @@ void clear_iringbuf() {
 bool get_iringbuf_status() {
   return iringbuf.enabled;
 }
+

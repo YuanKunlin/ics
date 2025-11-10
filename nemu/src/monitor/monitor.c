@@ -16,6 +16,7 @@
 #include <isa.h>
 #include <memory/paddr.h>
 #include <debug.h>
+#include <utils/elf.h> 
 
 void init_rand();
 void init_log(const char *log_file);
@@ -138,6 +139,20 @@ void init_monitor(int argc, char *argv[]) {
 
 #ifdef CONFIG_MTRACE
   init_mtrace();
+#endif
+
+#ifdef CONFIG_FTRACE
+  init_ftrace_system();
+  if (elf_file) {
+    if (init_ftrace(elf_file)) {
+      printf("Ftrace initialized with ELF: %s\n", elf_file);
+      enable_ftrace(true);
+    } else {
+      printf("Failed to initialize ftrace with ELF: %s\n", elf_file);
+    }
+  } else {
+      printf("No ELF file specified, ftrace disabled\n");
+  }
 #endif
 
   /* Display welcome message. */

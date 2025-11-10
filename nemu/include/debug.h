@@ -46,4 +46,10 @@ void enable_iringbuf(bool enable);
 void clear_iringbuf();
 bool get_iringbuf_status();
 
+#ifdef CONFIG_FTRACE
+void init_ftrace_system();
+void display_ftrace();
+void enable_ftrace(bool enable);
+#endif
+
 #endif

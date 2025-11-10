@@ -19,6 +19,11 @@ static char *strtab = NULL;
 static uint32_t symtab_count = 0;
 static uint32_t strtab_size = 0;
 
+// 安全的文件读取函数
+static bool safe_fread(void *ptr, size_t size, size_t count, FILE *file) {
+    return fread(ptr, size, count, file) == count;
+}
+
 // 读取 ELF 文件
 static bool read_elf_file(const char *filename) {
     FILE *file = fopen(filename, "rb");
@@ -29,7 +34,7 @@ static bool read_elf_file(const char *filename) {
 
     // 读取 ELF 头
     Elf32_Ehdr ehdr;
-    if (fread(&ehdr, sizeof(ehdr), 1, file) != 1) {
+    if (!safe_fread(&ehdr, sizeof(ehdr), 1, file)) {
         fclose(file);
         return false;
     }
@@ -46,16 +51,44 @@ static bool read_elf_file(const char *filename) {
     char *shstrtab = NULL;
     
     // 读取节头字符串表
-    fseek(file, ehdr.e_shoff + ehdr.e_shstrndx * ehdr.e_shentsize, SEEK_SET);
-    fread(&shdr, sizeof(shdr), 1, file);
+    if (fseek(file, ehdr.e_shoff + ehdr.e_shstrndx * ehdr.e_shentsize, SEEK_SET) != 0) {
+        fclose(file);
+        return false;
+    }
+    if (!safe_fread(&shdr, sizeof(shdr), 1, file)) {
+        fclose(file);
+        return false;
+    }
+    
     shstrtab = malloc(shdr.sh_size);
-    fseek(file, shdr.sh_offset, SEEK_SET);
-    fread(shstrtab, shdr.sh_size, 1, file);
+    if (!shstrtab) {
+        fclose(file);
+        return false;
+    }
+    
+    if (fseek(file, shdr.sh_offset, SEEK_SET) != 0) {
+        free(shstrtab);
+        fclose(file);
+        return false;
+    }
+    if (!safe_fread(shstrtab, shdr.sh_size, 1, file)) {
+        free(shstrtab);
+        fclose(file);
+        return false;
+    }
 
     // 遍历所有节头
     for (int i = 0; i < ehdr.e_shnum; i++) {
-        fseek(file, ehdr.e_shoff + i * ehdr.e_shentsize, SEEK_SET);
-        fread(&shdr, sizeof(shdr), 1, file);
+        if (fseek(file, ehdr.e_shoff + i * ehdr.e_shentsize, SEEK_SET) != 0) {
+            free(shstrtab);
+            fclose(file);
+            return false;
+        }
+        if (!safe_fread(&shdr, sizeof(shdr), 1, file)) {
+            free(shstrtab);
+            fclose(file);
+            return false;
+        }
 
         char *name = shstrtab + shdr.sh_name;
 
@@ -63,15 +96,45 @@ static bool read_elf_file(const char *filename) {
             // 找到符号表
             symtab_count = shdr.sh_size / sizeof(Elf32_Sym);
             symtab = malloc(shdr.sh_size);
-            fseek(file, shdr.sh_offset, SEEK_SET);
-            fread(symtab, shdr.sh_size, 1, file);
+            if (!symtab) {
+                free(shstrtab);
+                fclose(file);
+                return false;
+            }
+            if (fseek(file, shdr.sh_offset, SEEK_SET) != 0) {
+                free(symtab);
+                free(shstrtab);
+                fclose(file);
+                return false;
+            }
+            if (!safe_fread(symtab, shdr.sh_size, 1, file)) {
+                free(symtab);
+                free(shstrtab);
+                fclose(file);
+                return false;
+            }
         }
         else if (shdr.sh_type == SHT_STRTAB && strcmp(name, ".strtab") == 0) {
             // 找到字符串表
             strtab_size = shdr.sh_size;
             strtab = malloc(strtab_size);
-            fseek(file, shdr.sh_offset, SEEK_SET);
-            fread(strtab, strtab_size, 1, file);
+            if (!strtab) {
+                free(shstrtab);
+                fclose(file);
+                return false;
+            }
+            if (fseek(file, shdr.sh_offset, SEEK_SET) != 0) {
+                free(strtab);
+                free(shstrtab);
+                fclose(file);
+                return false;
+            }
+            if (!safe_fread(strtab, strtab_size, 1, file)) {
+                free(strtab);
+                free(shstrtab);
+                fclose(file);
+                return false;
+            }
         }
     }
 
