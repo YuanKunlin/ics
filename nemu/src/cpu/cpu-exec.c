@@ -79,9 +79,11 @@ static void ftrace_pop(vaddr_t ret_pc) {
   if (ftrace.top < 0) return;
     
   if (ftrace.stack[ftrace.top].func_name) {
+    printf(FMT_WORD ": ", ret_pc);
     for (int i = 0; i <= ftrace.top; i++) printf("  ");
-    printf("ret [%s] to " FMT_WORD "\n", 
-       ftrace.stack[ftrace.top].func_name, ret_pc);
+    printf("ret [%s@" FMT_WORD "]\n", 
+       ftrace.stack[ftrace.top].func_name,
+       ftrace.stack[ftrace.top].func_addr);
   }
     
   ftrace.top--;
