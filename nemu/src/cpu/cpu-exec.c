@@ -71,7 +71,7 @@ static void ftrace_push(vaddr_t call_pc, vaddr_t func_addr) {
   if (ftrace.stack[ftrace.top].func_name) {
     printf(FMT_WORD ": ", call_pc);
     for (int i = 0; i <= ftrace.top; i++) printf("  ");
-    printf("call [%s@" FMT_WORD "]\n", ftrace.stack[ftrace.top].func_name, func_addr);
+    printf("call [%s  @" FMT_WORD "]\n", ftrace.stack[ftrace.top].func_name, func_addr);
   }
 }
 
@@ -81,7 +81,7 @@ static void ftrace_pop(vaddr_t ret_pc) {
   if (ftrace.stack[ftrace.top].func_name) {
     printf(FMT_WORD ": ", ret_pc);
     for (int i = 0; i <= ftrace.top; i++) printf("  ");
-    printf("ret [%s@" FMT_WORD "]\n", 
+    printf("ret [%s  @" FMT_WORD "]\n", 
        ftrace.stack[ftrace.top].func_name,
        ftrace.stack[ftrace.top].func_addr);
   }
