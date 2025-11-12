@@ -91,19 +91,18 @@ int sprintf(char *out, const char *fmt, ...) {
 }
 
 int printf(const char *fmt, ...) {
-  panic("Not implemented");
-  // char buffer[256];
-  // va_list ap;
+  char buffer[256];
+  va_list ap;
   
-  // va_start(ap, fmt);
-  // int len = vsprintf(buffer, fmt, ap);
-  // va_end(ap);
+  va_start(ap, fmt);
+  int len = vsprintf(buffer, fmt, ap);
+  va_end(ap);
   
-  // for (int i = 0; i < len; i++) {
-  //   _putc(buffer[i]);
-  // }
+  for (int i = 0; i < len; i++) {
+    putch(buffer[i]);
+  }
   
-  // return len;
+  return len;
 }
 
 int snprintf(char *out, size_t n, const char *fmt, ...) {
