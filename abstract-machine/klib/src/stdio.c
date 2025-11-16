@@ -5,23 +5,30 @@
 
 #if !defined(__ISA_NATIVE__) || defined(__NATIVE_USE_KLIB__)
 
-static int number_to_string(char *out, unsigned long value, int base) {
+static int number_to_string(char *out, unsigned long value, int base, int width, char pad) {
   char buffer[32];
   char *p = buffer + sizeof(buffer) - 1;
   *p = '\0';
   
   const char *digits = "0123456789abcdef";
-  
+  int len = 0;
+
   do {
     *--p = digits[value % base];
     value /= base;
+    len++;
   } while (value > 0);
-    
+
+  while (len < width) {
+    *--p = pad;
+    len++;
+  }
+
   char *src = p;
   while (*src) {
     *out++ = *src++;
   }
-  return src - p;
+  return len;
 }
 
 int vsprintf(char *out, const char *fmt, va_list ap) {
@@ -33,7 +40,26 @@ int vsprintf(char *out, const char *fmt, va_list ap) {
       continue;
     }
     
+    const char *format_start = fmt;  // 记录格式开始位置
     fmt++;
+    
+    // 解析格式标志和宽度
+    int width = 0;
+    char pad = ' ';
+    
+    // 解析标志字符
+    if (*fmt == '0') {
+      pad = '0';
+      fmt++;
+    }
+    
+    // 解析宽度
+    while (*fmt >= '0' && *fmt <= '9') {
+      width = width * 10 + (*fmt - '0');
+      fmt++;
+    }
+    
+    // 处理格式说明符
     switch (*fmt) {
       case 'd': {
         int value = va_arg(ap, int);
@@ -41,17 +67,17 @@ int vsprintf(char *out, const char *fmt, va_list ap) {
           *out++ = '-';
           value = -value;
         }
-        out += number_to_string(out, value, 10);
+        out += number_to_string(out, value, 10, width, pad);
         break;
       }
       case 'u': {
         unsigned int value = va_arg(ap, unsigned int);
-        out += number_to_string(out, value, 10);
+        out += number_to_string(out, value, 10, width, pad);
         break;
       }
       case 'x': {
         unsigned int value = va_arg(ap, unsigned int);
-        out += number_to_string(out, value, 16);
+        out += number_to_string(out, value, 16, width, pad);
         break;
       }
       case 's': {
@@ -72,7 +98,9 @@ int vsprintf(char *out, const char *fmt, va_list ap) {
       }
       default:
         *out++ = '%';
-        *out++ = *fmt;
+        while (format_start < fmt) {
+          *out++ = *format_start++;
+        }
         break;
     }
     fmt++;
@@ -134,7 +162,7 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
           *out++ = '-';
           value = -value;
         }
-        out += number_to_string(out, value, 10);
+        out += number_to_string(out, value, 10, 0, ' ');
         break;
       }
       case 's': {
