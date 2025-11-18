@@ -157,6 +157,8 @@ uint64_t g_nr_guest_inst = 0;
 static uint64_t g_timer = 0; // unit: us
 static bool g_print_step = false;
 
+#ifdef CONFIG_ITRACE
+
 typedef struct {
   vaddr_t pc;
   uint32_t inst;
@@ -169,6 +171,10 @@ static struct {
   int count;
   bool enabled;
 } iringbuf;
+
+#endif
+
+#ifdef CONFIG_ITRACE 
 
 void init_iringbuf() {
   iringbuf.head = 0;
@@ -195,6 +201,8 @@ static void iringbuf_record(vaddr_t pc, uint32_t inst) {
     iringbuf.count++;
   }
 }
+
+#endif
 
 void device_update();
 
@@ -251,11 +259,14 @@ static void exec_once(Decode *s, vaddr_t pc) {
 static void execute(uint64_t n) {
   Decode s;
   for (;n > 0; n --) {
+#ifdef CONFIG_ITRACE
     if (iringbuf.enabled) {
       vaddr_t snpc = cpu.pc;
       uint32_t inst = inst_fetch(&snpc, 4);
       iringbuf_record(cpu.pc, inst);
     }
+#endif
+
     exec_once(&s, cpu.pc);
 
 #ifdef CONFIG_FTRACE
@@ -314,6 +325,7 @@ void cpu_exec(uint64_t n) {
   }
 }
 
+#ifdef CONFIG_ITRACE 
 
 void display_iringbuf() {
   if (iringbuf.count == 0) {
@@ -350,3 +362,4 @@ bool get_iringbuf_status() {
   return iringbuf.enabled;
 }
 
+#endif
