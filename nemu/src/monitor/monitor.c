@@ -132,9 +132,9 @@ void init_monitor(int argc, char *argv[]) {
 
   /* Initialize the simple debugger. */
   init_sdb();
-
+#ifdef CONFIG_ITRACE
   init_iringbuf();
-  
+#endif
   IFDEF(CONFIG_ITRACE, init_disasm());
 
 #ifdef CONFIG_MTRACE
