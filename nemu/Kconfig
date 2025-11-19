@@ -146,7 +146,13 @@ config ITRACE
   bool "Enable instruction tracer"
   default n
 
+config ITRACE_COND
+  depends on ITRACE
+  string "Only trace instructions when the condition is true"
+  default "true"
+
 config MTRACE
+  depends on TRACE
   bool "Enable memory trace"
   default n
   help
@@ -154,7 +160,6 @@ config MTRACE
     When enabled, NEMU will log all memory read/write operations.
 
 if MTRACE
-
 config MTRACE_COND
   string "Memory trace condition"
   default "true"
@@ -173,21 +178,15 @@ config MTRACE_END
   default 0x80100000
   help
     End address for memory trace filtering.
-
 endif
 
 config FTRACE
+  depends on TRACE
   bool "Enable function trace"
   default n
   help
     This option enables function call tracing.
     When enabled, NEMU will track function calls and returns.
-
-config ITRACE_COND
-  depends on ITRACE
-  string "Only trace instructions when the condition is true"
-  default "true"
-
 
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
