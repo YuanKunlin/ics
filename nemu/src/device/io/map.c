@@ -23,25 +23,31 @@
 static uint8_t *io_space = NULL;
 static uint8_t *p_space = NULL;
 
-static inline void check_dtrace(paddr_t addr, int len, bool is_write, uint32_t data) {
 #ifdef CONFIG_DTRACE
-  if (dtrace_enabled && DTRACE_COND) {
-    IOMap *map = find_mmap(addr);
-    if (map) {
-      uint32_t offset = addr - map->low;
-      const char *type = is_write ? "WRITE" : "READ";
-      const char *size_str = len == 1 ? "byte" : len == 2 ? "word" : "dword";
-      
-      // 可自定义的输出格式
-      printf("[DTRACE] %s %s+0x%x (%s): 0x%x", 
-             type, map->name, offset, size_str, data);
-      
-      // 对于串口等设备，还可以显示ASCII字符
-      if (len == 1 && data >= 32 && data < 127) {
-        printf(" ('%c')", (char)data);
-      }
-      printf("\n");
+extern bool dtrace_enabled;
+extern char dtrace_filter[64];
+
+static inline bool dtrace_filter_match(const char *dev_name) {
+  if (dtrace_filter[0] == '\0') return true;
+  return strstr(dev_name, dtrace_filter) != NULL;
+}
+#endif
+
+
+static inline void check_dtrace(paddr_t addr, int len, bool is_write, word_t data, IOMap *map) {
+#ifdef CONFIG_DTRACE
+    if (dtrace_enabled && map && dtrace_filter_match(map->name)) {
+    uint32_t offset = addr - map->low;
+    const char *type = is_write ? "WRITE" : "READ";
+    const char *size_str = (len == 1) ? "byte" : (len == 2) ? "word" : "dword";
+    
+    printf("[DTRACE] %s %s+0x%x (%s): 0x%x", 
+           type, map->name, offset, size_str, data);
+    
+    if (strcmp(map->name, "serial") == 0 && len == 1 && data >= 32 && data < 127) {
+      printf(" ('%c')", (char)data);
     }
+    printf("\n");
   }
 #endif
 }
@@ -81,7 +87,7 @@ word_t map_read(paddr_t addr, int len, IOMap *map) {
   paddr_t offset = addr - map->low;
   invoke_callback(map->callback, offset, len, false); // prepare data to read
   word_t ret = host_read(map->space + offset, len);
-  check_dtrace(addr, len, false, ret);
+  check_dtrace(addr, len, false, ret,map);
   return ret;
 }
 
@@ -90,6 +96,6 @@ void map_write(paddr_t addr, int len, word_t data, IOMap *map) {
   check_bound(map, addr);
   paddr_t offset = addr - map->low;
   host_write(map->space + offset, len, data);
-  check_dtrace(addr, len, true, data);
+  check_dtrace(addr, len, true, data,map);
   invoke_callback(map->callback, offset, len, true);
 }

@@ -40,11 +40,13 @@
 
 #define TODO() panic("please implement me")
 
+#ifdef CONFIG_ITRACE
 void init_iringbuf();
 void display_iringbuf();
 void enable_iringbuf(bool enable);
 void clear_iringbuf();
 bool get_iringbuf_status();
+#endif
 
 #ifdef CONFIG_FTRACE
 void init_ftrace_system();

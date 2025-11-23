@@ -68,7 +68,8 @@ static int cmd_mtrace(char *args);
 static int cmd_ftrace(char *args);
 #endif
 #ifdef CONFIG_DTRACE
-static bool dtrace_enabled = true;
+bool dtrace_enabled = true;
+char dtrace_filter[64] = "";
 static int cmd_dtrace(char *args);
 #endif
 static struct {
