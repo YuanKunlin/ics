@@ -67,6 +67,10 @@ static int cmd_mtrace(char *args);
 #ifdef CONFIG_FTRACE
 static int cmd_ftrace(char *args);
 #endif
+#ifdef CONFIG_DTRACE
+static bool dtrace_enabled = true;
+static int cmd_dtrace(char *args);
+#endif
 static struct {
   const char *name;
   const char *description;
@@ -89,6 +93,9 @@ static struct {
 #endif
 #ifdef CONFIG_FTRACE
   { "ftrace", "Display function call trace", cmd_ftrace },
+#endif
+#ifdef CONFIG_DTRACE
+  { "dtrace", "Control device tracing", cmd_dtrace },
 #endif
 };
 
@@ -353,5 +360,25 @@ static int cmd_ftrace(char *args) {
         printf("Usage: ftrace [on|off]\n");
     }
     return 0;
+}
+#endif
+
+#ifdef CONFIG_DTRACE
+static int cmd_dtrace(char *args) {
+  if (args == NULL) {
+    printf("Device trace is %s\n", dtrace_enabled ? "enabled" : "disabled");
+    return 0;
+  }
+  
+  if (strcmp(args, "on") == 0) {
+    dtrace_enabled = true;
+    printf("Device trace enabled\n");
+  } else if (strcmp(args, "off") == 0) {
+    dtrace_enabled = false;
+    printf("Device trace disabled\n");
+  } else {
+    printf("Usage: dtrace [on|off]\n");
+  }
+  return 0;
 }
 #endif
