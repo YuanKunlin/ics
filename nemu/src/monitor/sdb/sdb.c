@@ -368,6 +368,11 @@ static int cmd_ftrace(char *args) {
 static int cmd_dtrace(char *args) {
   if (args == NULL) {
     printf("Device trace is %s\n", dtrace_enabled ? "enabled" : "disabled");
+    if (dtrace_filter[0] != '\0') {
+      printf("Device trace filter: '%s'\n", dtrace_filter);
+    } else {
+      printf("Device trace filter: all devices\n");
+    }
     return 0;
   }
   
@@ -377,8 +382,22 @@ static int cmd_dtrace(char *args) {
   } else if (strcmp(args, "off") == 0) {
     dtrace_enabled = false;
     printf("Device trace disabled\n");
+  } else if (strcmp(args, "clear") == 0) {
+    dtrace_filter[0] = '\0';
+    printf("Device trace filter cleared\n");
+  } else if (strcmp(args, "devices") == 0 || strcmp(args, "list") == 0) {
+    printf("Available devices for filtering:\n");
+    printf("  serial    - Serial port (character output)\n");
+    printf("  rtc       - Real-time clock (timer)\n");
+    printf("  vgactl    - VGA controller\n");
+    printf("  vmem      - Video memory\n");
+    printf("  keyboard  - Keyboard input\n");
+    printf("  audio     - Audio device\n");
   } else {
-    printf("Usage: dtrace [on|off]\n");
+    // 设置设备过滤器
+    strncpy(dtrace_filter, args, sizeof(dtrace_filter) - 1);
+    dtrace_filter[sizeof(dtrace_filter) - 1] = '\0';
+    printf("Device trace filter set to: '%s'\n", dtrace_filter);
   }
   return 0;
 }
