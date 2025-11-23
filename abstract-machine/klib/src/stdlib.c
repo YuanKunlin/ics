@@ -29,36 +29,26 @@ int atoi(const char* nptr) {
   return x;
 }
 
-// void *malloc(size_t size) {
-// #if !(defined(__ISA_NATIVE__) && defined(__NATIVE_USE_KLIB__))
-//   static uintptr_t addr = 0;
-
-//   // 初始化addr
-//   if (addr == 0) {
-//     addr = (uintptr_t)heap.start;
-//     addr = (addr + 7) & ~7;
-//   }
-  
-//   // 检查是否有足够空间
-//   if (addr + size > (uintptr_t)heap.end) {
-//     return NULL;
-//   }
-  
-//   void *allocated = (void *)addr;
-//   addr += size;
-  
-//   return allocated;
-// #else
-//   panic("Not implemented");
-// #endif
-//   return NULL;
-// }
-
 void *malloc(size_t size) {
-  // On native, malloc() will be called during initializaion of C runtime.
-  // Therefore do not call panic() here, else it will yield a dead recursion:
-  //   panic() -> putchar() -> (glibc) -> malloc() -> panic()
 #if !(defined(__ISA_NATIVE__) && defined(__NATIVE_USE_KLIB__))
+  static uintptr_t addr = 0;
+
+  // 初始化addr
+  if (addr == 0) {
+    addr = (uintptr_t)heap.start;
+    addr = (addr + 7) & ~7;
+  }
+  
+  // 检查是否有足够空间
+  if (addr + size > (uintptr_t)heap.end) {
+    return NULL;
+  }
+  
+  void *allocated = (void *)addr;
+  addr += size;
+  
+  return allocated;
+#else
   panic("Not implemented");
 #endif
   return NULL;
