@@ -37,7 +37,6 @@ static inline bool dtrace_filter_match(const char *dev_name) {
 static inline void check_dtrace(paddr_t addr, int len, bool is_write, word_t data, IOMap *map) {
 #ifdef CONFIG_DTRACE
     if (dtrace_enabled && map && dtrace_filter_match(map->name)) {
-      printf("[DTRACE] Found device: %s\n", map->name);
       uint32_t offset = addr - map->low;
       const char *type = is_write ? "WRITE" : "READ";
       const char *size_str = (len == 1) ? "byte" : (len == 2) ? "word" : "dword";
