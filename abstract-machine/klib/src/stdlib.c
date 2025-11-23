@@ -49,9 +49,10 @@ void *malloc(size_t size) {
   
   return allocated;
 #else
-  panic("Not implemented");
-#endif
+  //panic("Not implemented");
+
   return NULL;
+#endif
 }
 
 void free(void *ptr) {
