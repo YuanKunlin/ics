@@ -133,50 +133,29 @@ int sprintf(char *out, const char *fmt, ...) {
 //   return len;
 // }
 int printf(const char *fmt, ...) {
-  // 临时使用简单实现来排除klib问题
-  char buffer[4096];
-  int len = 0;
+  // 添加边界检查
+  if (fmt == NULL) {
+    char msg[] = "(null format)";
+    for (int i = 0; msg[i]; i++) putch(msg[i]);
+    return 0;
+  }
   
+  char buffer[1024];
   va_list ap;
   va_start(ap, fmt);
   
-  // 简单处理，只支持基本格式
-  const char *p = fmt;
-  while (*p) {
-    if (*p == '%') {
-      p++;
-      switch (*p) {
-        case 'd': {
-          int val = va_arg(ap, int);
-          len += sprintf(buffer + len, "%d", val);
-          break;
-        }
-        case 's': {
-          char *str = va_arg(ap, char*);
-          while (*str) buffer[len++] = *str++;
-          break;
-        }
-        case 'c': {
-          char c = (char)va_arg(ap, int);
-          buffer[len++] = c;
-          break;
-        }
-        default:
-          buffer[len++] = '%';
-          buffer[len++] = *p;
-          break;
-      }
-    } else {
-      buffer[len++] = *p;
-    }
-    p++;
+  // 使用安全的vsnprintf
+  int len = vsnprintf(buffer, sizeof(buffer), fmt, ap);
+  if (len < 0 || len >= sizeof(buffer)) {
+    len = sizeof(buffer) - 1;
+    buffer[len] = '\0';
   }
-  buffer[len] = '\0';
   va_end(ap);
   
   for (int i = 0; i < len; i++) {
     putch(buffer[i]);
   }
+  
   return len;
 }
 
