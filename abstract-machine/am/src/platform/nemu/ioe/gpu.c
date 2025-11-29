@@ -49,11 +49,9 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
       }
     }
   }
-  printf("[AM] FBDRAW: Drawn rectangle at (%d, %d) of size %dx%d\n", ctl->x, ctl->y, ctl->w, ctl->h);
+  
   if (ctl->sync) {
-    printf("[AM] Before sync: Writing 1 to SYNC_ADDR=0x%x\n", SYNC_ADDR);
     outl(SYNC_ADDR, 1);  // 触发同步
-    printf("[AM] After sync: Reading back value: 0x%x\n", inl(SYNC_ADDR));
   }
 }
 
