@@ -32,26 +32,27 @@ void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
 }
 
 void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
-  if (!ctl->pixels || ctl->w == 0 || ctl->h == 0) return;
-  
-  uint32_t *fb = (uint32_t *)FB_ADDR;
-  uint32_t *pixels = (uint32_t *)ctl->pixels;
-  
-  AM_GPU_CONFIG_T cfg;
-  __am_gpu_config(&cfg);
-  
-  for (int y = 0; y < ctl->h; y++) {
-    for (int x = 0; x < ctl->w; x++) {
-      int sx = ctl->x + x;
-      int sy = ctl->y + y;
-      if (sx < cfg.width && sy < cfg.height) {
-        fb[sy * cfg.width + sx] = pixels[y * ctl->w + x];
+  // 如果有像素数据，进行绘图
+  if (ctl->pixels != NULL && ctl->w > 0 && ctl->h > 0) {
+    AM_GPU_CONFIG_T cfg;
+    __am_gpu_config(&cfg);
+    uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
+    uint32_t *pixels = (uint32_t *)ctl->pixels;
+    
+    for (int y = 0; y < ctl->h; y++) {
+      for (int x = 0; x < ctl->w; x++) {
+        int sx = ctl->x + x;
+        int sy = ctl->y + y;
+        if (sx < cfg.width && sy < cfg.height) {
+          fb[sy * cfg.width + sx] = pixels[y * ctl->w + x];
+        }
       }
     }
   }
   
-  if (ctl->sync || 1) {
-    outl(SYNC_ADDR, 1);  // 触发同步
+  //无论是否有像素，都要同步
+  if (ctl->sync) {
+    outl(SYNC_ADDR, 1);
   }
 }
 
