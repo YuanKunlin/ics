@@ -45,33 +45,34 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   if (ctl->pixels == NULL || ctl->w == 0 || ctl->h == 0) {
     return;
   }
-  // 计算帧缓冲区基地址
-  uint32_t *fb = (uint32_t *)FB_ADDR;
-  uint32_t screen_width, screen_height;
   
-  // 先获取屏幕大小
+  // 获取屏幕配置
   AM_GPU_CONFIG_T cfg;
   __am_gpu_config(&cfg);
-  screen_width = cfg.width;
-  screen_height = cfg.height;
   
-  // 将像素数据复制到帧缓冲区
+  // 获取帧缓冲区指针
+  uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
   uint32_t *pixels = (uint32_t *)ctl->pixels;
   
+  // 正确的像素复制逻辑
   for (int y = 0; y < ctl->h; y++) {
+    int screen_y = ctl->y + y;
+    if (screen_y < 0 || screen_y >= cfg.height) continue;
+    
     for (int x = 0; x < ctl->w; x++) {
       int screen_x = ctl->x + x;
-      int screen_y = ctl->y + y;
+      if (screen_x < 0 || screen_x >= cfg.width) continue;
       
-      // 边界检查
-      if (screen_x >= 0 && screen_x < screen_width && 
-          screen_y >= 0 && screen_y < screen_height) {
-        int fb_index = screen_y * screen_width + screen_x;
-        int pixels_index = y * ctl->w + x;
-        fb[fb_index] = pixels[pixels_index];
-      }
+      // 计算帧缓冲区和源像素的索引
+      int fb_index = screen_y * cfg.width + screen_x;
+      int pixel_index = y * ctl->w + x;
+      
+      // 复制像素（确保颜色格式正确）
+      fb[fb_index] = pixels[pixel_index];
     }
   }
+  
+  // 如果需要同步，立即刷新显示
   if (ctl->sync) {
     outl(SYNC_ADDR, 1);
   }
