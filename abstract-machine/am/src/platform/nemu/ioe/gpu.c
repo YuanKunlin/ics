@@ -9,15 +9,15 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl);
 void __am_gpu_status(AM_GPU_STATUS_T *status);
 
 void __am_gpu_init() {
-  // AM_GPU_CONFIG_T config;
-  // __am_gpu_config(&config);  // 调用配置函数获取屏幕信息
-  // int w = config.width;      // 正确的宽度
-  // int h = config.height;     // 正确的高度
-  // uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
-  // for (int i = 0; i < w * h; i++) {
-  //   fb[i] = i;  // 每个像素一个独特的颜色值
-  // }
-  // outl(SYNC_ADDR, 1);  // 触发屏幕同步
+  AM_GPU_CONFIG_T config;
+  __am_gpu_config(&config);  // 调用配置函数获取屏幕信息
+  int w = config.width;      // 正确的宽度
+  int h = config.height;     // 正确的高度
+  uint32_t *fb = (uint32_t *)(uintptr_t)FB_ADDR;
+  for (int i = 0; i < w * h; i++) {
+    fb[i] = i;  // 每个像素一个独特的颜色值
+  }
+  outl(SYNC_ADDR, 1);  // 触发屏幕同步
 }
 
 void __am_gpu_config(AM_GPU_CONFIG_T *cfg) {
@@ -49,7 +49,7 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
       }
     }
   }
-  
+  printf("[AM] FBDRAW: Drawn rectangle at (%d, %d) of size %dx%d\n", ctl->x, ctl->y, ctl->w, ctl->h);
   if (ctl->sync) {
     printf("[AM] Before sync: Writing 1 to SYNC_ADDR=0x%x\n", SYNC_ADDR);
     outl(SYNC_ADDR, 1);  // 触发同步
