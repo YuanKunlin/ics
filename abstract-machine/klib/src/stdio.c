@@ -142,7 +142,7 @@ int snprintf(char *out, size_t n, const char *fmt, ...) {
 }
 
 int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
-  if (n == 0) return 0;
+  if (n == 0 || out == NULL) return 0;
   
   char *start = out;
   char *end = out + n - 1;
@@ -153,20 +153,43 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
       continue;
     }
     
-    fmt++;
+    const char *format_start = fmt++;
+    int width = 0;
+    char pad = ' ';
+    
+    // 解析格式
+    if (*fmt == '0') { pad = '0'; fmt++; }
+    while (*fmt >= '0' && *fmt <= '9') {
+      width = width * 10 + (*fmt - '0');
+      fmt++;
+    }
+    
     switch (*fmt) {
       case 'd': {
-        if (out + 16 > end) goto done;
+        if (out + 32 > end) goto done;  // 更保守的空间检查
         int value = va_arg(ap, int);
         if (value < 0) {
-          *out++ = '-';
+          if (out < end) *out++ = '-';
           value = -value;
         }
-        out += number_to_string(out, value, 10, 0, ' ');
+        out += number_to_string(out, value, 10, width, pad);
+        break;
+      }
+      case 'u': {
+        if (out + 32 > end) goto done;
+        unsigned int value = va_arg(ap, unsigned int);
+        out += number_to_string(out, value, 10, width, pad);
+        break;
+      }
+      case 'x': {
+        if (out + 32 > end) goto done;
+        unsigned int value = va_arg(ap, unsigned int);
+        out += number_to_string(out, value, 16, width, pad);
         break;
       }
       case 's': {
         char *str = va_arg(ap, char*);
+        if (str == NULL) str = "(null)";
         while (*str && out < end) {
           *out++ = *str++;
         }
@@ -179,9 +202,15 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
         }
         break;
       }
+      case '%': {
+        if (out < end) *out++ = '%';
+        break;
+      }
       default:
         if (out < end) *out++ = '%';
-        if (out < end) *out++ = *fmt;
+        while (format_start < fmt && out < end) {
+          *out++ = *format_start++;
+        }
         break;
     }
     fmt++;
@@ -191,5 +220,4 @@ done:
   *out = '\0';
   return out - start;
 }
-
 #endif
