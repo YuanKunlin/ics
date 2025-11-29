@@ -140,7 +140,7 @@ int printf(const char *fmt, ...) {
     return 0;
   }
   
-  char buffer[1024];
+  char buffer[8172];
   va_list ap;
   va_start(ap, fmt);
   
