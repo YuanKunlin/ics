@@ -118,20 +118,6 @@ int sprintf(char *out, const char *fmt, ...) {
   return result;
 }
 
-// int printf(const char *fmt, ...) {
-//   char buffer[2048];
-//   va_list ap;
-  
-//   va_start(ap, fmt);
-//   int len = vsprintf(buffer, fmt, ap);
-//   va_end(ap);
-  
-//   for (int i = 0; i < len; i++) {
-//     putch(buffer[i]);
-//   }
-  
-//   return len;
-// }
 int printf(const char *fmt, ...) {
   // 添加边界检查
   if (fmt == NULL) {
