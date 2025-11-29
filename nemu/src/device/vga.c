@@ -76,7 +76,6 @@ void vga_update_screen() {
   if (vgactl_port_base[1] != 0) {
     update_screen();        // 更新
     vgactl_port_base[1] = 0; // 清零
-    printf("[VGA] Screen updated\n");
   }
 #endif
 }

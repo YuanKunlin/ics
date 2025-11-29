@@ -40,9 +40,10 @@ void device_update() {
     return;
   }
   last = now;
-
+#ifdef CONFIG_HAS_VGA
+  printf("Updating VGA screen...\n");
   IFDEF(CONFIG_HAS_VGA, vga_update_screen());
-
+#endif
 #ifndef CONFIG_TARGET_AM
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
