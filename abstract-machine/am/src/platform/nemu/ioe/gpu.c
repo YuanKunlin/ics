@@ -1,5 +1,6 @@
 #include <am.h>
 #include <nemu.h>
+#include <stdio.h>
 
 #define SYNC_ADDR (VGACTL_ADDR + 4)
 void __am_gpu_init();
@@ -50,7 +51,9 @@ void __am_gpu_fbdraw(AM_GPU_FBDRAW_T *ctl) {
   }
   
   if (ctl->sync) {
+    printf("[AM] Before sync: Writing 1 to SYNC_ADDR=0x%x\n", SYNC_ADDR);
     outl(SYNC_ADDR, 1);  // 触发同步
+    printf("[AM] After sync: Reading back value: 0x%x\n", inl(SYNC_ADDR));
   }
 }
 
