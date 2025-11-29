@@ -119,7 +119,7 @@ int sprintf(char *out, const char *fmt, ...) {
 }
 
 int printf(const char *fmt, ...) {
-  char buffer[256];
+  char buffer[2048];
   va_list ap;
   
   va_start(ap, fmt);
