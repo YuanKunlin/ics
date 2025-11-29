@@ -118,18 +118,65 @@ int sprintf(char *out, const char *fmt, ...) {
   return result;
 }
 
-int printf(const char *fmt, ...) {
-  char buffer[2048];
-  va_list ap;
+// int printf(const char *fmt, ...) {
+//   char buffer[2048];
+//   va_list ap;
   
+//   va_start(ap, fmt);
+//   int len = vsprintf(buffer, fmt, ap);
+//   va_end(ap);
+  
+//   for (int i = 0; i < len; i++) {
+//     putch(buffer[i]);
+//   }
+  
+//   return len;
+// }
+int printf(const char *fmt, ...) {
+  // 临时使用简单实现来排除klib问题
+  char buffer[1024];
+  int len = 0;
+  
+  va_list ap;
   va_start(ap, fmt);
-  int len = vsprintf(buffer, fmt, ap);
+  
+  // 简单处理，只支持基本格式
+  const char *p = fmt;
+  while (*p) {
+    if (*p == '%') {
+      p++;
+      switch (*p) {
+        case 'd': {
+          int val = va_arg(ap, int);
+          len += sprintf(buffer + len, "%d", val);
+          break;
+        }
+        case 's': {
+          char *str = va_arg(ap, char*);
+          while (*str) buffer[len++] = *str++;
+          break;
+        }
+        case 'c': {
+          char c = (char)va_arg(ap, int);
+          buffer[len++] = c;
+          break;
+        }
+        default:
+          buffer[len++] = '%';
+          buffer[len++] = *p;
+          break;
+      }
+    } else {
+      buffer[len++] = *p;
+    }
+    p++;
+  }
+  buffer[len] = '\0';
   va_end(ap);
   
   for (int i = 0; i < len; i++) {
     putch(buffer[i]);
   }
-  
   return len;
 }
 
