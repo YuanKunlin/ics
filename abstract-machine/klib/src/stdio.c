@@ -134,7 +134,7 @@ int sprintf(char *out, const char *fmt, ...) {
 // }
 int printf(const char *fmt, ...) {
   // 临时使用简单实现来排除klib问题
-  char buffer[1024];
+  char buffer[4096];
   int len = 0;
   
   va_list ap;
