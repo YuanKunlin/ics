@@ -15,7 +15,7 @@
 
 #ifndef __COMMON_H__
 #define __COMMON_H__
-volatile static int dumm;
+volatile static int dumc;
 #include <stdint.h>
 #include <inttypes.h>
 #include <stdbool.h>
