@@ -39,8 +39,10 @@ void yield() {
   printf("yield called\n");
 #ifdef __riscv_e
   asm volatile("li a5, -1; ecall");
+  printf("yield returned a5\n");
 #else
   asm volatile("li a7, -1; ecall");
+  printf("yield returned a7\n");
 #endif
 }
 
