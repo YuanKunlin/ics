@@ -19,6 +19,7 @@
 #include <cpu/difftest.h>
 
 void set_nemu_state(int state, vaddr_t pc, int halt_ret) {
+  printf("set_nemu_state: state=%d, pc=0x%08x, halt_ret=%d\n", state, pc, halt_ret);
   difftest_skip_ref();
   nemu_state.state = state;
   nemu_state.halt_pc = pc;

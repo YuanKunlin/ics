@@ -12,7 +12,7 @@ void putch(char ch) {
 }
 
 void halt(int code) {
-  putstr("Exit with code\n");
+  // putstr("Exit with code\n");
   nemu_trap(code);
 
   // should not reach here
