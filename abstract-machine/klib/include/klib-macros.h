@@ -30,6 +30,7 @@
 #define panic_on(cond, s) \
   ({ if (cond) { \
       putstr("AM Panic: "); putstr(s); \
+      putstr("111111\n"); \
       putstr(" @ " __FILE__ ":" TOSTRING(__LINE__) "  \n"); \
       halt(1); \
     } })
