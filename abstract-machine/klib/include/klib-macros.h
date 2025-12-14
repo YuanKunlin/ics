@@ -32,6 +32,7 @@
       putstr("AM Panic: "); putstr(s); \
       putstr(" @ " __FILE__ ":" TOSTRING(__LINE__) "  \n"); \
       halt(1); \
+      putstr("unreachable after panic_on\n"); \
     } })
 
 #define panic(s) panic_on(1, s)
