@@ -24,7 +24,7 @@ bool cte_init(Context*(*handler)(Event, Context*)) {
   // initialize exception entry
   printf("cte_init: set mtvec to %x\n", __am_asm_trap);
   printf("cte_init: set mtvec to %x\n", __am_asm_trap);
-  printf("cte_init: set mtvec to %x\n", __am_asm_trap);
+  // printf("cte_init: set mtvec to %x\n", __am_asm_trap);
   asm volatile("csrw mtvec, %0" : : "r"(__am_asm_trap));
   // asm volatile("csrw mtvec, %0" : : "r"(0x80001400));
 
