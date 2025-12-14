@@ -36,13 +36,13 @@ Context *kcontext(Area kstack, void (*entry)(void *), void *arg) {
 }
 
 void yield() {
-  printf("yield called\n");
+  // printf("yield called\n");
 #ifdef __riscv_e
+  printf("yield returning a5\n");
   asm volatile("li a5, -1; ecall");
-  printf("yield returned a5\n");
 #else
+  printf("yield returning a7\n");
   asm volatile("li a7, -1; ecall");
-  printf("yield returned a7\n");
 #endif
 }
 
