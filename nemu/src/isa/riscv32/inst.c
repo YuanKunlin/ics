@@ -159,7 +159,9 @@ static int decode_exec(Decode *s) {
   INSTPAT("0000000 ????? ????? 010 ????? 01100 11", slt    , S, R(rd) = (int32_t)src1 < (int32_t)src2);
   INSTPAT("0000000 ????? ????? 011 ????? 01100 11", sltu   , S, R(rd) = (uint32_t)src1 < (uint32_t)src2);
 
-  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N, NEMUTRAP(s->pc, 11););
+  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N, NEMUTRAP(s->pc, 11);
+printf("ecall!!!!!!!!");  
+);
   INSTPAT("??????? ????? ????? 010 ????? 11100 11", csrrs  , I, 
     if (imm == MSTATUS) {
       R(rd) = cpu.mstatus;

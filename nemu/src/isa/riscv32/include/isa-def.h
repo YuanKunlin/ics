@@ -21,11 +21,19 @@
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
   vaddr_t pc;
+
   word_t mcause;    // 异常原因寄存器
   word_t mepc;      // 异常程序计数器
   word_t mtvec;     // 异常向量基址寄存器
   word_t mstatus;   // 机器状态寄存器
 } MUXDEF(CONFIG_RV64, riscv64_CPU_state, riscv32_CPU_state);
+
+enum {
+  MTVEC   = 0x305,
+  MSTATUS = 0x300,
+  MEPC    = 0x341,
+  MCAUSE  = 0x342
+};
 
 // decode
 typedef struct {
