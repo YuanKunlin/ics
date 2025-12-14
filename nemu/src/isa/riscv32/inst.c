@@ -159,7 +159,8 @@ static int decode_exec(Decode *s) {
   INSTPAT("0000000 ????? ????? 010 ????? 01100 11", slt    , S, R(rd) = (int32_t)src1 < (int32_t)src2);
   INSTPAT("0000000 ????? ????? 011 ????? 01100 11", sltu   , S, R(rd) = (uint32_t)src1 < (uint32_t)src2);
 
-  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N, word_t vector = isa_raise_intr(11, s->pc);
+  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N,printf("ecall!!!!!!!\n");
+    word_t vector = isa_raise_intr(11, s->pc);
     s->dnpc = vector;
     printf("ecall at pc = 0x%08x, jump to 0x%08x\n", s->pc, vector);
 );
