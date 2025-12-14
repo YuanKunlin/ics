@@ -18,6 +18,11 @@
 #include <cpu/ifetch.h>
 #include <cpu/decode.h>
 
+#define MSTATUS 0x300
+#define MTVEC   0x305
+#define MEPC    0x341
+#define MCAUSE  0x342
+
 #define R(i) gpr(i)
 #define Mr vaddr_read
 #define Mw vaddr_write
@@ -153,6 +158,50 @@ static int decode_exec(Decode *s) {
 
   INSTPAT("0000000 ????? ????? 010 ????? 01100 11", slt    , S, R(rd) = (int32_t)src1 < (int32_t)src2);
   INSTPAT("0000000 ????? ????? 011 ????? 01100 11", sltu   , S, R(rd) = (uint32_t)src1 < (uint32_t)src2);
+
+  INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall, N, NEMUTRAP(s->pc, 11););
+  INSTPAT("??????? ????? ????? 010 ????? 11100 11", csrrs  , I, 
+    if (imm == MSTATUS) {
+      R(rd) = cpu.mstatus;
+      cpu.mstatus |= src1;
+    } else if (imm == MEPC) {
+      R(rd) = cpu.mepc;
+      cpu.mepc |= src1;
+    } else if (imm == MCAUSE) {
+      R(rd) = cpu.mcause;
+      cpu.mcause |= src1;
+    } else if (imm == MTVEC) {
+      R(rd) = cpu.mtvec;
+      cpu.mtvec |= src1;
+    } else {
+      panic("unsupported csr address 0x%x in csrrs", imm);
+    }
+  );
+  INSTPAT("??????? ????? ????? 001 ????? 11100 11", csrrw  , I, 
+    if (imm == MSTATUS) {
+      word_t temp = cpu.mstatus;
+      cpu.mstatus = src1;
+      R(rd) = temp;
+    } else if (imm == MEPC) {
+      word_t temp = cpu.mepc;
+      cpu.mepc = src1;
+      R(rd) = temp;
+    } else if (imm == MCAUSE) {
+      word_t temp = cpu.mcause;
+      cpu.mcause = src1;
+      R(rd) = temp;
+    } else if (imm == MTVEC) {
+      word_t temp = cpu.mtvec;
+      cpu.mtvec = src1;
+      R(rd) = temp;
+    } else {
+      panic("unsupported csr address 0x%x in csrrw", imm);
+    }
+  );
+  INSTPAT("0011000 00010 00000 000 00000 11100 11", mret   , N, 
+    cpu.mstatus = (cpu.mstatus & ~0x8) | ((cpu.mstatus & 0x80) >> 4); // set MIE to MPIE
+    s->dnpc = cpu.mepc;
+  );
 
   INSTPAT("0000000 00001 00000 000 00000 11100 11", ebreak , N, NEMUTRAP(s->pc, R(10))); // R(10) is $a0
   INSTPAT("??????? ????? ????? ??? ????? ????? ??", inv    , N, INV(s->pc));
