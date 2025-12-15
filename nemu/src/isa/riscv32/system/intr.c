@@ -41,7 +41,7 @@ word_t isa_raise_intr(word_t NO, vaddr_t epc) {
   //        NO, epc, cpu.mtvec, vector_addr);
   // #endif
   
-  return cpu.mtvec;
+  return cpu.pc;
 }
 
 word_t isa_query_intr() {
