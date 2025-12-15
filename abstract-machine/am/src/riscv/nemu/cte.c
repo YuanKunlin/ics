@@ -7,12 +7,12 @@ static Context* (*user_handler)(Event, Context*) = NULL;
 Context* __am_irq_handle(Context *c) {
   if (user_handler) {
     Event ev = {0};
-    switch (c->mcause) {
+    switch ((uint32_t)(c->mcause)) {
       case 11:
         printf("[__am_irq_handle] 识别为 EVENT_YIELD\n");
         ev.event = EVENT_YIELD; 
         break;
-      default: 
+      default:
         printf("[__am_irq_handle] 未知中断/异常 mcause=%d\n", c->mcause);
         ev.event = EVENT_ERROR; break;
     }
