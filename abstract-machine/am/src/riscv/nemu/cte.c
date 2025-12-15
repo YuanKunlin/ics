@@ -13,7 +13,7 @@ Context* __am_irq_handle(Context *c) {
         ev.event = EVENT_YIELD; 
         break;
       default: 
-        printf("[__am_irq_handle] 未知中断/异常");
+        printf("[__am_irq_handle] 未知中断/异常 mcause=%d\n", c->mcause);
         ev.event = EVENT_ERROR; break;
     }
 
