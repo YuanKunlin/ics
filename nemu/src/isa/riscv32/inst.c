@@ -197,6 +197,7 @@ static int decode_exec(Decode *s) {
       word_t temp = cpu.mtvec;
       cpu.mtvec = src1;
       R(rd) = temp;
+      printf("csrrw: set mtvec to 0x%08x\n", cpu.mtvec);
     } else {
       panic("unsupported csr address 0x%x in csrrw", imm);
     }
