@@ -181,27 +181,27 @@ static int decode_exec(Decode *s) {
       panic("unsupported csr address 0x%x in csrrs", imm);
     }
   );
-  INSTPAT("??????? ????? ????? 001 ????? 11100 11", csrrw  , I, 
-    if (imm == MSTATUS) {
-      word_t temp = cpu.mstatus;
-      cpu.mstatus = src1;
-      R(rd) = temp;
-    } else if (imm == MEPC) {
-      word_t temp = cpu.mepc;
-      cpu.mepc = src1;
-      R(rd) = temp;
-    } else if (imm == MCAUSE) {
-      word_t temp = cpu.mcause;
-      cpu.mcause = src1;
-      R(rd) = temp;
-    } else if (imm == MTVEC) {
-      word_t temp = cpu.mtvec;
-      cpu.mtvec = src1;
-      R(rd) = temp;
-    } else {
-      panic("unsupported csr address 0x%x in csrrw", imm);
-    }
-  );
+  // INSTPAT("??????? ????? ????? 001 ????? 11100 11", csrrw  , I, 
+  //   if (imm == MSTATUS) {
+  //     word_t temp = cpu.mstatus;
+  //     cpu.mstatus = src1;
+  //     R(rd) = temp;
+  //   } else if (imm == MEPC) {
+  //     word_t temp = cpu.mepc;
+  //     cpu.mepc = src1;
+  //     R(rd) = temp;
+  //   } else if (imm == MCAUSE) {
+  //     word_t temp = cpu.mcause;
+  //     cpu.mcause = src1;
+  //     R(rd) = temp;
+  //   } else if (imm == MTVEC) {
+  //     word_t temp = cpu.mtvec;
+  //     cpu.mtvec = src1;
+  //     R(rd) = temp;
+  //   } else {
+  //     panic("unsupported csr address 0x%x in csrrw", imm);
+  //   }
+  // );
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret   , N, 
     cpu.mstatus = (cpu.mstatus & ~0x8) | ((cpu.mstatus & 0x80) >> 4); // set MIE to MPIE
     s->dnpc = cpu.mepc;
