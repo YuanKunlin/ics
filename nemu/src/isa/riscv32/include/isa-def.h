@@ -21,7 +21,7 @@
 typedef struct {
   word_t gpr[MUXDEF(CONFIG_RVE, 16, 32)];
   vaddr_t pc;
-
+  word_t test;
   word_t mcause;    // 异常原因寄存器
   word_t mepc;      // 异常程序计数器
   word_t mtvec;     // 异常向量基址寄存器

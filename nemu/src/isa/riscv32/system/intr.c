@@ -19,10 +19,9 @@ word_t isa_raise_intr(word_t NO, vaddr_t epc) {
   printf("isa_raise_intr: NO=%d, epc=0x%08x\n", NO, epc);
   // 异常原因
   cpu.mcause = NO;
-  
+  cpu.test = 0xdeadbeef;
   // 返回地址
   cpu.mepc = epc;
-  
   // // mtvec[1:0] = 模式 (0: Direct, 1: Vectored)
   // word_t mode = cpu.mtvec & 0x3;
   // word_t base = cpu.mtvec & ~0x3;
