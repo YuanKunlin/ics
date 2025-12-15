@@ -9,14 +9,18 @@ Context* __am_irq_handle(Context *c) {
     Event ev = {0};
     switch (c->mcause) {
       case 11:
-        ev.event = EVENT_YIELD; break;
-      default: ev.event = EVENT_ERROR; break;
+        printf("[__am_irq_handle] 识别为 EVENT_YIELD\n");
+        ev.event = EVENT_YIELD; 
+        break;
+      default: 
+        printf("[__am_irq_handle] 未知中断/异常");
+        ev.event = EVENT_ERROR; break;
     }
 
     c = user_handler(ev, c);
     assert(c != NULL);
   }
-
+  printf("[__am_irq_handle] 返回\n");
   return c;
 }
 
