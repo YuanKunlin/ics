@@ -7,7 +7,7 @@ static Context* (*user_handler)(Event, Context*) = NULL;
 Context* __am_irq_handle(Context *c) {
   if (user_handler) {
     Event ev = {0};
-    switch (c->mcause) {
+    switch (c->mcause) { 
       case 11:
         printf("[__am_irq_handle] 识别为 EVENT_YIELD\n");
         ev.event = EVENT_YIELD; 
