@@ -161,7 +161,7 @@ static int decode_exec(Decode *s) {
 
   INSTPAT("0000000 00000 00000 000 00000 11100 11", ecall  , N, word_t vector = isa_raise_intr(11, s->pc);
     s->dnpc = vector;
-    printf("ecall at pc = 0x%08x, jump to 0x%08x\n", s->pc, vector);
+    // printf("ecall at pc = 0x%08x, jump to 0x%08x\n", s->pc, vector);
 );
   INSTPAT("??????? ????? ????? 010 ????? 11100 11", csrrs  , I, 
     if (imm == MSTATUS) {
