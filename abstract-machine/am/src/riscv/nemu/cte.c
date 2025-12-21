@@ -20,7 +20,7 @@ Context* __am_irq_handle(Context *c) {
     c = user_handler(ev, c);
     assert(c != NULL);
   }
-  printf("[__am_irq_handle] 返回\n");
+  // printf("[__am_irq_handle] 返回\n");
   return c;
 }
 
@@ -45,7 +45,7 @@ void yield() {
   printf("yield returning a5\n");
   asm volatile("li a5, -1; ecall");
 #else
-  printf("yield returning a7\n");
+  // printf("yield returning a7\n");
   asm volatile("li a7, -1; ecall");
 #endif
 }
