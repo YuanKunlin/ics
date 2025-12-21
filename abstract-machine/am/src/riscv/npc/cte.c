@@ -5,7 +5,6 @@
 static Context* (*user_handler)(Event, Context*) = NULL;
 
 Context* __am_irq_handle(Context *c) {
-Context* __am_irq_handle(Context *c) {
   // 添加详细打印
   printf("\n========== __am_irq_handle 进入 ==========\n");
   
@@ -53,7 +52,6 @@ Context* __am_irq_handle(Context *c) {
   
   printf("========== __am_irq_handle 退出 ==========\n");
   return c;
-}
 }
 
 extern void __am_asm_trap(void);
