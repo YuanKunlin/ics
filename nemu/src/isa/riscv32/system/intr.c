@@ -14,10 +14,12 @@
 ***************************************************************************************/
 //nemu/src/isa/riscv32/system/intr.c
 #include <isa.h>
+#include <etrace.h>
 
 word_t isa_raise_intr(word_t NO, vaddr_t epc) {
-  // printf("isa_raise_intr: NO=%d, epc=0x%08x\n", NO, epc);
-  // 异常原因
+#ifdef CONFIG_ITRACE
+  etrace_record_entry(NO, cpu.pc, epc);
+#endif
   cpu.mcause = NO;
   // 返回地址
   cpu.mepc = epc + 4;

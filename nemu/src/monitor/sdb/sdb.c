@@ -21,6 +21,7 @@
 #include "memory/paddr.h"
 #include "watchpoint.h"
 #include "sdb.h"
+#include <etrace.h>
 
 static int is_batch_mode = false;
 
@@ -72,6 +73,11 @@ bool dtrace_enabled = true;
 char dtrace_filter[64] = "";
 static int cmd_dtrace(char *args);
 #endif
+#ifdef CONFIG_ETRACE
+int enable_etrace = 0;
+static int cmd_etrace(char *args);
+void etrace_dump();
+#endif
 static struct {
   const char *name;
   const char *description;
@@ -97,6 +103,9 @@ static struct {
 #endif
 #ifdef CONFIG_DTRACE
   { "dtrace", "Control device tracing", cmd_dtrace },
+#endif
+#ifdef CONFIG_ETRACE
+  { "etrace", "Control exception trace", cmd_etrace },
 #endif
 };
 
@@ -400,5 +409,57 @@ static int cmd_dtrace(char *args) {
     printf("Device trace filter set to: '%s'\n", dtrace_filter);
   }
   return 0;
+}
+#endif
+
+#ifdef CONFIG_ETRACE
+static int cmd_etrace(char *args) {
+  if (args == NULL || strcmp(args, "on") == 0) {
+    enable_etrace = 1;
+    printf("etrace enabled\n");
+  } else if (strcmp(args, "off") == 0) {
+    enable_etrace = 0;
+    printf("etrace disabled\n");
+  } else if (strcmp(args, "dump") == 0) {
+    etrace_dump();
+  } else if (strcmp(args, "clear") == 0) {
+    etrace_clear();
+  } else {
+    printf("Usage: etrace [on|off|dump|clear]\n");
+  }
+  return 0;
+}
+
+void etrace_dump() {
+  printf("=== Exception Trace (latest %d entries) ===\n", etrace_buf.count);
+  printf("%-8s %-10s %-8s %-8s %-12s %s\n", 
+       "Index", "Cycle", "PC", "Cause", "EPC", "Type");
+  
+  for (int i = 0; i < etrace_buf.count; i++) {
+    int idx = (etrace_buf.head + i) % ETRACE_BUFFER_SIZE;
+    ETraceEntry *e = &etrace_buf.buffer[idx];
+        
+    const char *type_str = e->type == 0 ? "ENTER" : "EXIT";
+    const char *cause_str = "UNKNOWN";
+        
+    // 转换异常原因
+    switch (e->cause) {
+      case 0: cause_str = "INSTR_ADDR_MISALIGNED"; break;
+      case 1: cause_str = "INSTR_ACCESS_FAULT"; break;
+      case 2: cause_str = "ILLEGAL_INSTR"; break;
+      case 3: cause_str = "BREAKPOINT"; break;
+      case 4: cause_str = "LOAD_ADDR_MISALIGNED"; break;
+      case 5: cause_str = "LOAD_ACCESS_FAULT"; break;
+      case 6: cause_str = "STORE_ADDR_MISALIGNED"; break;
+      case 7: cause_str = "STORE_ACCESS_FAULT"; break;
+      case 8: cause_str = "ECALL_U"; break;
+      case 11: cause_str = "ECALL_M"; break;  // 你的yield()触发这个
+      // ... 其他异常
+      default: break;
+    }
+        
+    printf("%-8d %-10lu 0x%06x %-8d 0x%06x %s (%s)\n",
+         i, e->cycle, e->pc, e->cause, e->epc, type_str, cause_str);
+  }
 }
 #endif

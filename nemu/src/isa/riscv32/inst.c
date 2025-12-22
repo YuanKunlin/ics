@@ -17,6 +17,7 @@
 #include <cpu/cpu.h>
 #include <cpu/ifetch.h>
 #include <cpu/decode.h>
+#include <etrace.h>
 
 #define MSTATUS 0x300
 #define MTVEC   0x305
@@ -202,6 +203,9 @@ static int decode_exec(Decode *s) {
     }
   );
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret   , N, 
+#ifdef CONFIG_ETRACE
+  etrace_record_exit(cpu.mepc, cpu.mcause);
+#endif
     cpu.mstatus = (cpu.mstatus & ~0x8) | ((cpu.mstatus & 0x80) >> 4); // set MIE to MPIE
     s->dnpc = cpu.mepc;
   );

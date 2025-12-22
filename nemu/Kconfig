@@ -202,6 +202,13 @@ config DTRACE_COND
   help
     Condition to control dtrace output.
 
+config ETTRACE
+  bool "Enable exception/interrupt trace"
+  depends on TRACE
+  default n
+  help
+    Trace exceptions and interrupts.
+
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
   bool "Enable differential testing"
