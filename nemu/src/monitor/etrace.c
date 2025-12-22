@@ -3,14 +3,17 @@
 #include <string.h>
 #include <isa.h>
 static ETraceBuffer etrace_buf;
+static int enable_etrace = 0;
 
-void etrace_init() {
+void etrace_init(void) {
     memset(&etrace_buf, 0, sizeof(etrace_buf));
+    enable_etrace = 1;
 }
 
 void etrace_record_entry(uint32_t cause, uint32_t pc, uint32_t epc) {
+    if (!enable_etrace) return;
+    
     if (etrace_buf.count >= ETRACE_BUFFER_SIZE) {
-        // 缓冲区满，覆盖最旧的记录
         etrace_buf.head = (etrace_buf.head + 1) % ETRACE_BUFFER_SIZE;
         etrace_buf.count--;
     }
@@ -19,21 +22,60 @@ void etrace_record_entry(uint32_t cause, uint32_t pc, uint32_t epc) {
     entry->pc = pc;
     entry->cause = cause;
     entry->epc = epc;
-    // entry->cycle = cpu.cycle;  // 假设有cycle计数器
-    entry->type = 0;  // 异常进入
+    // entry->cycle = 0;  // 可以后面添加实际的cycle计数
+    entry->type = 0;
     
     etrace_buf.tail = (etrace_buf.tail + 1) % ETRACE_BUFFER_SIZE;
     etrace_buf.count++;
 }
 
 void etrace_record_exit(uint32_t epc, uint32_t cause) {
-    // 类似上面的实现，type=1表示异常返回
-    ETraceEntry *entry = &etrace_buf.buffer[etrace_buf.tail];
-    entry->pc = epc;      // 返回地址
-    entry->cause = cause;
-    entry->epc = 0;       // 返回时没有新的epc
-    // entry->cycle = cpu.cycle;
-    entry->type = 1;      // 异常返回
+    if (!enable_etrace) return;
     
-    // ... 更新缓冲区指针
+    if (etrace_buf.count >= ETRACE_BUFFER_SIZE) {
+        etrace_buf.head = (etrace_buf.head + 1) % ETRACE_BUFFER_SIZE;
+        etrace_buf.count--;
+    }
+    
+    ETraceEntry *entry = &etrace_buf.buffer[etrace_buf.tail];
+    entry->pc = epc;
+    entry->cause = cause;
+    entry->epc = 0;
+    // entry->cycle = 0;
+    entry->type = 1;
+    
+    etrace_buf.tail = (etrace_buf.tail + 1) % ETRACE_BUFFER_SIZE;
+    etrace_buf.count++;
+}
+
+int etrace_get_count(void) {
+    return etrace_buf.count;
+}
+
+const ETraceEntry *etrace_get_entry(int index) {
+    if (index < 0 || index >= etrace_buf.count) {
+        return NULL;
+    }
+    
+    int idx = (etrace_buf.head + index) % ETRACE_BUFFER_SIZE;
+    return &etrace_buf.buffer[idx];
+}
+
+void etrace_dump(void) {
+    int count = etrace_get_count();
+    printf("=== Exception Trace (latest %d entries) ===\n", count);
+    
+    for (int i = 0; i < count; i++) {
+        const ETraceEntry *e = etrace_get_entry(i);
+        if (!e) break;
+        
+        printf("[%d] %s: cause=%d, pc=0x%08x, epc=0x%08x\n",
+               i, e->type == 0 ? "ENTER" : "EXIT",
+               e->cause, e->pc, e->epc);
+    }
+}
+
+void etrace_clear(void) {
+    memset(&etrace_buf, 0, sizeof(etrace_buf));
+    printf("etrace cleared\n");
 }
