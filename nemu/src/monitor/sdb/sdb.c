@@ -75,7 +75,6 @@ char dtrace_filter[64] = "";
 static int cmd_dtrace(char *args);
 #endif
 #ifdef CONFIG_ETRACE
-int enable_etrace = 0;
 static int cmd_etrace(char *args);
 #endif
 static struct {
@@ -415,10 +414,11 @@ static int cmd_dtrace(char *args) {
 #ifdef CONFIG_ETRACE
 static int cmd_etrace(char *args) {
   if (args == NULL || strcmp(args, "on") == 0) {
-    enable_etrace = 1;
+    etrace_init();
+    etrace_enable();
     printf("etrace enabled\n");
   } else if (strcmp(args, "off") == 0) {
-    enable_etrace = 0;
+    etrace_disable();
     printf("etrace disabled\n");
   } else if (strcmp(args, "dump") == 0) {
     etrace_dump();

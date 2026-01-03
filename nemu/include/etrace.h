@@ -20,11 +20,13 @@ typedef struct {
 } ETraceBuffer;
 
 void etrace_init();
+void etrace_enable(void);
+void etrace_disable(void);
+int etrace_is_enabled(void);
 void etrace_record_entry(uint32_t cause, uint32_t pc, uint32_t epc);
 void etrace_record_exit(uint32_t epc, uint32_t cause);
 void etrace_dump(void);
 void etrace_clear(void);
-
 int etrace_get_count(void);
 const ETraceEntry *etrace_get_entry(int index);
 
