@@ -18,7 +18,7 @@
 
 word_t isa_raise_intr(word_t NO, vaddr_t epc) {
 #ifdef CONFIG_ETRACE
-  printf("[etrace] 记录异常进入");
+  printf("[etrace] 记录异常进入\n");
   etrace_record_entry(NO, cpu.pc, epc);
 #endif
   cpu.mcause = NO;
