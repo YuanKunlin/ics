@@ -126,7 +126,7 @@ endmenu
 
 menu "Testing and Debugging"
 
-config batchmode
+config BATCH
   bool "Enable batch mode"
   default n
 
