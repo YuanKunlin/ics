@@ -4,10 +4,6 @@
 
 #define ETRACE_BUFFER_SIZE 1024
 
-#ifndef CONFIG_ETRACE
-#define CONFIG_ETRACE 1
-#endif
-
 typedef struct {
     uint32_t pc;          // 异常发生时的PC
     uint32_t cause;       // 异常原因 (mcause)

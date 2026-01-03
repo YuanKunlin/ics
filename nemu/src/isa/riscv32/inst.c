@@ -204,6 +204,7 @@ static int decode_exec(Decode *s) {
   );
   INSTPAT("0011000 00010 00000 000 00000 11100 11", mret   , N, 
 #ifdef CONFIG_ETRACE
+    printf("[etrace] 记录异常返回\n");
   etrace_record_exit(cpu.mepc, cpu.mcause);
 #endif
     cpu.mstatus = (cpu.mstatus & ~0x8) | ((cpu.mstatus & 0x80) >> 4); // set MIE to MPIE
