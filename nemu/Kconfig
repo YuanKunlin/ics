@@ -128,7 +128,7 @@ menu "Testing and Debugging"
 
 config BATCH
   bool "Enable batch mode"
-  default n
+  default y
 
 config TRACE
   bool "Enable tracer"
