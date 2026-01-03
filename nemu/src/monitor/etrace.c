@@ -11,13 +11,14 @@ void etrace_init(void) {
 }
 
 void etrace_record_entry(uint32_t cause, uint32_t pc, uint32_t epc) {
+    printf("[etrace] 记录异常进入1\n");
     if (!enable_etrace) return;
-    
+    printf("[etrace] 记录异常进入2\n");
     if (etrace_buf.count >= ETRACE_BUFFER_SIZE) {
         etrace_buf.head = (etrace_buf.head + 1) % ETRACE_BUFFER_SIZE;
         etrace_buf.count--;
     }
-    printf("[etrace] 记录异常进入\n");
+    printf("[etrace] 记录异常进入3\n");
     ETraceEntry *entry = &etrace_buf.buffer[etrace_buf.tail];
     entry->pc = pc;
     entry->cause = cause;
