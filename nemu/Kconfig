@@ -126,10 +126,6 @@ endmenu
 
 menu "Testing and Debugging"
 
-config BATCH
-  bool "Enable batch mode"
-  default y
-
 config TRACE
   bool "Enable tracer"
   default y
