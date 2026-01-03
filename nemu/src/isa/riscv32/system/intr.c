@@ -17,7 +17,7 @@
 #include <etrace.h>
 
 word_t isa_raise_intr(word_t NO, vaddr_t epc) {
-#ifdef CONFIG_ITRACE
+#ifdef CONFIG_ETRACE
   etrace_record_entry(NO, cpu.pc, epc);
 #endif
   cpu.mcause = NO;
