@@ -38,6 +38,7 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
 
 void naive_uload(PCB *pcb, const char *filename) {
   uintptr_t entry = loader(pcb, filename);
+  printf("naive_uload: loading to entry = %p\n", entry);
   Log("Jump to entry = %p", entry);
   ((void(*)())entry) ();
 }
