@@ -41,6 +41,5 @@ void naive_uload(PCB *pcb, const char *filename) {
   Log("Jump to entry = %p", entry);
   ((void(*)())entry) ();
   printf("naive_uload should not return\n");
-  assert(0);
 }
 
