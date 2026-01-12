@@ -80,6 +80,13 @@ int vsprintf(char *out, const char *fmt, va_list ap) {
         out += number_to_string(out, value, 16, width, pad);
         break;
       }
+      case 'p': {
+        uintptr_t value = (uintptr_t)va_arg(ap, void*);
+        *out++ = '0';
+        *out++ = 'x';
+        out += number_to_string(out, value, 16, width, pad);
+        break;
+      }
       case 's': {
         char *str = va_arg(ap, char*);
         while (*str) {
