@@ -13,12 +13,24 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
   /* read ELF head */
   Elf_Ehdr ehdr;
   ramdisk_read(&ehdr, 0, sizeof(Elf_Ehdr));
+  //验证魔数
+  assert(ehdr.e_ident[EI_MAG0] == ELFMAG0 &&
+         ehdr.e_ident[EI_MAG1] == ELFMAG1 &&
+         ehdr.e_ident[EI_MAG2] == ELFMAG2 &&
+         ehdr.e_ident[EI_MAG3] == ELFMAG3);
+
   Elf_Phdr phdrs[ehdr.e_phnum];
-  ramdisk_read(phdrs, ehdr.e_ehsize, sizeof(Elf_Phdr)*ehdr.e_phnum);
+  ramdisk_read(phdrs, ehdr.e_phoff, sizeof(Elf_Phdr)*ehdr.e_phnum);
   for (size_t i = 0; i < ehdr.e_phnum; ++i) {
     if (phdrs[i].p_type == PT_LOAD) {
-      // 从 ramdisk 中偏移位置 phdrs[i].p_offset 开始读取一段长度为 phdrs[i].p_memsz 的数据，写入到内存地址 phdrs[i].p_vaddr
-      // 清空内存中从 phdrs[i].p_vaddr+phdrs[i].p_filesz 到 phdrs[i].p_vaddr+phdrs[i].p_memsz 的内容
+      if (phdrs[i].p_filesz > 0) {
+        ramdisk_read((void*)phdrs[i].p_vaddr,phdrs[i].p_offset, phdrs[i].p_filesz);
+      }
+      if (phdrs[i].p_memsz > phdrs[i].p_filesz) {
+        uintptr_t bss_start = phdrs[i].p_vaddr + phdrs[i].p_filesz;
+        size_t bss_size = phdrs[i].p_memsz - phdrs[i].p_filesz;
+        memset((void*)bss_start, 0, bss_size);
+      }
     }
   }
   return ehdr.e_entry;
