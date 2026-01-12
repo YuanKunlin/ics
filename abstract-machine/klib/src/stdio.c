@@ -206,6 +206,14 @@ int vsnprintf(char *out, size_t n, const char *fmt, va_list ap) {
         out += number_to_string(out, value, 16, width, pad);
         break;
       }
+      case 'p': {
+        if (out + 34 > end) goto done;  // 指针格式需要更多空间
+        uintptr_t value = (uintptr_t)va_arg(ap, void*);
+        if (out < end) *out++ = '0';
+        if (out < end) *out++ = 'x';
+        out += number_to_string(out, value, 16, width, pad);
+        break;
+      }
       case 's': {
         char *str = va_arg(ap, char*);
         if (str == NULL) str = "(null)";
