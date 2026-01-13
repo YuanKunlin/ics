@@ -3,10 +3,87 @@
 static Context* do_event(Event e, Context* c) {
   switch (e.event) {
     case EVENT_YIELD: {
-      printf("Yielding the CPU....\n");
-      break; 
+#ifdef __riscv_e
+      uintptr_t syscall_no = c->gpr[15];  // a5
+#else
+      uintptr_t syscall_no = c->gpr[17];  // a7
+#endif
+      if (syscall_no == SYS_yield){
+        printf("[Nanos] Handling SYS_yield\n");
+        // 设置系统调用返回值
+        // yield系统调用通常返回0表示成功
+#ifdef __riscv_e
+        c->gpr[10] = 0;  // a0 = 0 (RV32E)
+#else
+        c->gpr[10] = 0;  // a0 = 0 (RV32I)
+#endif
+        printf("[Nanos] SYS_yield returns 0\n");
+      } else {
+        panic("Unexpected syscall in EVENT_YIELD: %d", syscall_no);
+      }
+      break;
     }
-    default: panic("Unhandled event ID = %d", e.event);
+    
+    case EVENT_EXIT: {
+      printf("[Nanos] Program exit");
+      panic("Program exited");
+      break;
+    }
+    
+    case EVENT_SYSCALL: {
+      uintptr_t syscall_no = e.cause;/////////////
+#ifdef __riscv_e
+      uintptr_t arg0 = c->gpr[0];  // a0
+      uintptr_t arg1 = c->gpr[1];  // a1  
+      uintptr_t arg2 = c->gpr[2];  // a2
+#else
+      uintptr_t arg0 = c->gpr[10]; // a0
+      uintptr_t arg1 = c->gpr[11]; // a1
+      uintptr_t arg2 = c->gpr[12]; // a2
+#endif
+      
+      printf("[Nanos] System call: %d, args: %d, %d, %d\n", 
+             syscall_no, arg0, arg1, arg2);
+      
+      uintptr_t ret = 0;
+      
+      switch (syscall_no) {
+        case SYS_write:  // 4
+          printf("[Nanos] write(fd=%d, buf=0x%08x, count=%d)\n",
+                 arg0, arg1, arg2);
+          // TODO: 实现真正的write
+          ret = arg2;
+          break;
+          
+        case SYS_brk:  // 9
+          printf("[Nanos] brk(increment=%d)\n", arg0);
+          // TODO: 实现内存分配
+          ret = 0;  // 暂时总是成功
+          break;
+          
+        case SYS_gettimeofday:  // 19
+          printf("[Nanos] gettimeofday()\n");
+          // TODO: 返回当前时间
+          ret = 0;
+          break;
+          
+        default:
+          printf("[Nanos] Unhandled syscall: %d\n", syscall_no);
+          ret = -1;  // 暂时返回错误
+          break;
+      }
+      // 设置返回值到上下文
+#ifdef __riscv_e
+      c->gpr[0] = ret;  // a0 = 返回值
+#else
+      c->gpr[10] = ret; // a0 = 返回值
+#endif
+      
+      break;
+    }
+    
+    default: 
+      panic("[Nanos] Unhandled event ID = %d", e.event);
   }
 
   return c;
