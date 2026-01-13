@@ -27,6 +27,10 @@ int main() {
 
   init_proc();
 
+#ifdef CONFIG_STRACE
+  init_strace();
+#endif
+
   Log("Finish initialization");
 
 #ifdef HAS_CTE
