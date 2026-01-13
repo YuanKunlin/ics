@@ -10,14 +10,7 @@ static Context* do_event(Event e, Context* c) {
 #endif
       if (syscall_no == SYS_yield){
         printf("[Nanos] Handling SYS_yield\n");
-        // 设置系统调用返回值
-        // yield系统调用通常返回0表示成功
-#ifdef __riscv_e
         c->gpr[10] = 0;  // a0 = 0 (RV32E)
-#else
-        c->gpr[10] = 0;  // a0 = 0 (RV32I)
-#endif
-        printf("[Nanos] SYS_yield returns 0\n");
       } else {
         panic("Unexpected syscall in EVENT_YIELD: %d", syscall_no);
       }
@@ -25,13 +18,18 @@ static Context* do_event(Event e, Context* c) {
     }
     
     case EVENT_EXIT: {
-      printf("[Nanos] Program exit");
-      panic("Program exited");
+      int exit_code = e.cause;  // 从 cause 字段获取退出码
+      printf("[Nanos] SYS_exit called with code %d\n", exit_code);
+      
+      // 调用 halt 结束程序
+      halt(exit_code);
+      
+      // halt 不会返回，这里只是保险
       break;
     }
     
     case EVENT_SYSCALL: {
-      uintptr_t syscall_no = e.cause;/////////////
+      uintptr_t syscall_no = e.cause;
 #ifdef __riscv_e
       uintptr_t arg0 = c->gpr[0];  // a0
       uintptr_t arg1 = c->gpr[1];  // a1  

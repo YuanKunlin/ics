@@ -14,7 +14,8 @@ Context* __am_irq_handle(Context *c) {
 #else
         uintptr_t syscall_no = c->gpr[17];  // a7 for RV32I
 #endif
-        printf("[CTE] Syscall number: %u (mcause=11)\n", syscall_no);
+        uintptr_t arg0 = c->gpr[10]; // a0
+        printf("[CTE] Syscall: %d, arg0=%d\n", syscall_no, arg0);
         switch (syscall_no){
           case 1:  // SYS_yield = 1
             printf("[CTE] 识别为 EVENT_YIELD\n");
@@ -23,15 +24,9 @@ Context* __am_irq_handle(Context *c) {
           case 0:  // SYS_exit = 0
             printf("[CTE] 识别为 EVENT_EXIT\n");
             ev.event = EVENT_EXIT;
-            // a0寄存器存放退出状态码
-#ifdef __riscv_e
-            ev.cause = c->gpr[0];  // a0 for RV32E
-#else
-            ev.cause = c->gpr[10]; // a0 for RV32I
-#endif
+            ev.cause = arg0;
             break;
           default:
-            // 其他系统调用都归为 EVENT_SYSCALL
             printf("[CTE] 识别为 EVENT_SYSCALL (syscall=%u)\n", syscall_no);
             ev.event = EVENT_SYSCALL;
             ev.cause = syscall_no;  // 保存系统调用号
