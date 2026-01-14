@@ -45,6 +45,7 @@ static Context* do_event(Event e, Context* c) {
 
 #ifdef CONFIG_STRACE
       STRACE_ENTER(syscall_no, arg0, arg1, arg2);
+      printf("0000000000\n");
 #endif
 
       printf("[Nanos] System call: %d, args: %d, %d, %d\n", 
