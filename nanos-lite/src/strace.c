@@ -8,7 +8,6 @@
 int strace_enabled = 0;  // 默认关闭
 
 void init_strace(void) {
-    // 可以从环境变量或配置文件读取
     strace_enabled = 1;  // 暂时默认开启
 }
 

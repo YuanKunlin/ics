@@ -4,9 +4,6 @@
 #endif
 
 static Context* do_event(Event e, Context* c) {
-#ifdef CONFIG_STRACE
-    printf("[Nanos] do_event: event=%d, cause=%d\n", e.event, e.cause);
-#endif
   switch (e.event) {
     case EVENT_YIELD: {
 #ifdef __riscv_e
