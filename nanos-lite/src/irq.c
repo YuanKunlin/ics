@@ -5,6 +5,9 @@
 
 static Context* do_event(Event e, Context* c) {
   switch (e.event) {
+#ifdef CONFIG_STRACE
+      printf("0000000000\n");
+#endif
     case EVENT_YIELD: {
 #ifdef __riscv_e
       uintptr_t syscall_no = c->gpr[15];  // a5
@@ -45,7 +48,6 @@ static Context* do_event(Event e, Context* c) {
 
 #ifdef CONFIG_STRACE
       STRACE_ENTER(syscall_no, arg0, arg1, arg2);
-      printf("0000000000\n");
 #endif
 
       printf("[Nanos] System call: %d, args: %d, %d, %d\n", 
