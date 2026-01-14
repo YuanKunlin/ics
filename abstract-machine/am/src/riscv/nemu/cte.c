@@ -15,7 +15,7 @@ Context* __am_irq_handle(Context *c) {
         uintptr_t syscall_no = c->gpr[17];  // a7 for RV32I
 #endif
         uintptr_t arg0 = c->gpr[10]; // a0
-        printf("[CTE] Syscall: %d, arg0=%d\n", syscall_no, arg0);
+        // printf("[CTE] Syscall: %d, arg0=%d\n", syscall_no, arg0);
         switch (syscall_no){
           case 1:  // SYS_yield = 1
             printf("[CTE] 识别为 EVENT_YIELD\n");
