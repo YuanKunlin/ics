@@ -208,14 +208,6 @@ config ETRACE
   help
     Trace exceptions and interrupts.
 
-config STRACE
-  bool "Enable system call trace"
-  depends on TRACE
-  default y
-  help
-    This option enables system call tracing.
-    When enabled, NEMU will log all system calls made by the guest program.
-
 config DIFFTEST
   depends on TARGET_NATIVE_ELF
   bool "Enable differential testing"

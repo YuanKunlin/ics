@@ -40,7 +40,7 @@ void strace_log_enter(uintptr_t syscall_no,
                 printf(" \"");
                 for (int i = 0; i < arg2 && i < 32; i++) {
                     char c = *(char*)arg1;
-                    if (c >= 32 && c < 127) putchar(c);
+                    if (c >= 32 && c < 127) printf("%c", c);
                     else printf("\\x%02x", c);
                     arg1++;
                 }
