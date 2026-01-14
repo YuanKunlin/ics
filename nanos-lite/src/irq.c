@@ -5,9 +5,6 @@
 
 static Context* do_event(Event e, Context* c) {
   switch (e.event) {
-#ifdef CONFIG_STRACE
-      printf("0000000000\n");
-#endif
     case EVENT_YIELD: {
 #ifdef __riscv_e
       uintptr_t syscall_no = c->gpr[15];  // a5
