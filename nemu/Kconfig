@@ -210,7 +210,7 @@ config ETRACE
 
 config STRACE
   bool "Enable system call trace"
-  depends on TRACE && TARGET_NATIVE_ELF
+  depends on TRACE
   default n
   help
     This option enables system call tracing.
