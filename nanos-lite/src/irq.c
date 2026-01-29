@@ -51,7 +51,6 @@ static Context* do_event(Event e, Context* c) {
              syscall_no, arg0, arg1, arg2);
       
       uintptr_t ret = 0;
-      printf("SYS_yield:%d ; SYS_write:%d ; SYS_exit:%d ; SYS_brk:%d\n",SYS_yield,SYS_write,SYS_exit,SYS_brk);
       switch (syscall_no) {
         case SYS_yield:  // 1
           printf("[Nanos] yield()\n");
