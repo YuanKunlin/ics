@@ -7,38 +7,19 @@ static Context* (*user_handler)(Event, Context*) = NULL;
 Context* __am_irq_handle(Context *c) {
   if (user_handler) {
     Event ev = {0};
-    switch (c->mcause) { 
-      case 11:{
+    switch (c->mcause) {
+      case 11:  // Environment call from U-mode
+        ev.event = EVENT_SYSCALL;
 #ifdef __riscv_e
-        uintptr_t syscall_no = c->gpr[15];  // a5 for RV32E
+        ev.cause = c->gpr[15]; // a5
 #else
-        uintptr_t syscall_no = c->gpr[17];  // a7 for RV32I
+        ev.cause = c->gpr[17]; // a7, syscall number
 #endif
-        uintptr_t arg0 = c->gpr[10]; // a0
-        // printf("[CTE] Syscall: %d, arg0=%d\n", syscall_no, arg0);
-        switch (syscall_no){
-          case 1:  // SYS_yield = 1
-            printf("[CTE] 识别为 EVENT_YIELD\n");
-            ev.event = EVENT_YIELD;
-            break;
-          case 0:  // SYS_exit = 0
-            printf("[CTE] 识别为 EVENT_EXIT\n");
-            ev.event = EVENT_EXIT;
-            ev.cause = arg0;
-            break;
-          default:
-            printf("[CTE] 识别为 EVENT_SYSCALL (syscall=%u)\n", syscall_no);
-            ev.event = EVENT_SYSCALL;
-            ev.cause = syscall_no;  // 保存系统调用号
-            break;
-        }
         break;
-      }
       default:
-        printf("[__am_irq_handle] 未知中断/异常 mcause=%u\n", c->mcause);
-        ev.event = EVENT_ERROR; break;
+        ev.event = EVENT_ERROR;
+        break;
     }
-
     c = user_handler(ev, c);
     assert(c != NULL);
   }
