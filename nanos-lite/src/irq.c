@@ -47,8 +47,8 @@ static Context* do_event(Event e, Context* c) {
       STRACE_ENTER(syscall_no, arg0, arg1, arg2);
 #endif
 
-      printf("[Nanos] System call: %d, args: %d, %d, %d\n", 
-             syscall_no, arg0, arg1, arg2);
+      // printf("[Nanos] System call: %d, args: %d, %d, %d\n", 
+      //        syscall_no, arg0, arg1, arg2);
       
       uintptr_t ret = 0;
       switch (syscall_no) {
