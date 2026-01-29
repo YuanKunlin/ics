@@ -57,13 +57,20 @@ static Context* do_event(Event e, Context* c) {
           printf("[Nanos] yield()\n");
           ret = 0;  // yield 无返回值，设为0
           break;
-        case SYS_write:  // 4
-          // 简化实现：直接输出到串口
-          for (int i = 0; i < arg2; i++) {
-            putch(((char*)arg1)[i]);
+        case SYS_write: {
+          int fd = arg0;
+          const char *buf = (const char *)arg1;
+          size_t len = arg2;
+          if (fd != 1) {
+            ret = -1;
+            break;
           }
-          ret = arg2;  // 返回写入的字节数
+          for (size_t i = 0; i < len; i++) {
+            putch(buf[i]);
+          }
+          ret = len;
           break;
+        }
         case SYS_exit:  // 0
           printf("[Nanos] exit(code=%d)\n", arg0);
           halt(arg0);
