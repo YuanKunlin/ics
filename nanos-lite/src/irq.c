@@ -63,6 +63,7 @@ static Context* do_event(Event e, Context* c) {
           size_t len = arg2;
           if (fd != 1) {
             ret = -1;
+            printf("fd != 1");
             break;
           }
           for (size_t i = 0; i < len; i++) {
