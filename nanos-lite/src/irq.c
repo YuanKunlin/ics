@@ -57,7 +57,7 @@ static Context* do_event(Event e, Context* c) {
           printf("[Nanos] yield()\n");
           ret = 0;  // yield 无返回值，设为0
           break;
-        case SYS_write: {
+        case SYS_write: { // 4
           int fd = arg0;
           const char *buf = (const char *)arg1;
           size_t len = arg2;
