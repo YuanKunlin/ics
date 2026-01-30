@@ -33,7 +33,7 @@ void strace_log_enter(uintptr_t syscall_no, uintptr_t arg0, uintptr_t arg1, uint
     
     switch (syscall_no) {
         case SYS_write:
-            printf("[strace] %s(fd=%d, buf=0x%08x, count=%d)",
+            printf("[strace] %s(fd=%d, buf=0x%08x, count=%d\n)",
                    name, arg0, arg1, arg2);
             // 可以进一步打印字符串内容
             if (arg0 == 1 && arg2 < 128) {  // stdout且长度合理
@@ -50,20 +50,20 @@ void strace_log_enter(uintptr_t syscall_no, uintptr_t arg0, uintptr_t arg1, uint
             break;
             
         case SYS_exit:
-            printf("[strace] %s(code=%d)", name, arg0);
+            printf("[strace] %s(code=%d\n)", name, arg0);
             break;
             
         case SYS_open:
-            printf("[strace] %s(path=\"%s\", flags=0x%x, mode=0x%x)",
+            printf("[strace] %s(path=\"%s\", flags=0x%x, mode=0x%x\n)",
                    name, (char*)arg0, arg1, arg2);
             break;
             
         case SYS_brk:
-            printf("[strace] %s(addr=0x%08x)", name, arg0);
+            printf("[strace] %s(addr=0x%08x\n)", name, arg0);
             break;
             
         default:
-            printf("[strace] %s(%d, %d, %d)", name, arg0, arg1, arg2);
+            printf("[strace] %s(%d, %d, %d\n)", name, arg0, arg1, arg2);
             break;
     }
 }
