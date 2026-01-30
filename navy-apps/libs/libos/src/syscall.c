@@ -70,8 +70,12 @@ int _write(int fd, void *buf, size_t count) {
 }
 
 void *_sbrk(intptr_t increment) {
-  return (void *)-1;
+  intptr_t old = _syscall_(SYS_brk, 0, 0, 0);
+  intptr_t new = old + increment;
+  _syscall_(SYS_brk, new, 0, 0);
+  return (void *)old;
 }
+
 
 int _read(int fd, void *buf, size_t count) {
   _exit(SYS_read);

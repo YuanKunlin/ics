@@ -1,4 +1,5 @@
 #include <common.h>
+#include <memory.h>
 #ifdef CONFIG_STRACE
 #include <strace.h>
 #endif
@@ -77,9 +78,7 @@ static Context* do_event(Event e, Context* c) {
           break;
 
         case SYS_brk:  // 9
-          printf("[Nanos] brk(increment=%d)\n", arg0);
-          // TODO: 实现内存分配
-          ret = 0;  // 暂时总是成功
+          ret = mm_brk(arg0);
           break;
           
         case SYS_gettimeofday:  // 19
