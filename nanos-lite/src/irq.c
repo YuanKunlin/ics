@@ -45,7 +45,6 @@ static Context* do_event(Event e, Context* c) {
 #endif
 
 #ifdef CONFIG_STRACE
-      printf("????????????????????????\n");
       STRACE_ENTER(syscall_no, arg0, arg1, arg2);
 #endif
 
@@ -94,7 +93,6 @@ static Context* do_event(Event e, Context* c) {
           break;
       }
 #ifdef CONFIG_STRACE
-      printf("!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
       STRACE_EXIT(ret);
 #endif
 #ifdef __riscv_e
