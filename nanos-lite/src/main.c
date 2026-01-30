@@ -27,7 +27,7 @@ int main() {
   init_fs();
 
   init_proc();
-
+  printf("iwiwiwiwiwiiwiwii22222\n");
 #ifdef CONFIG_STRACE
   printf("iwiwiwiwiwiiwiwii\n");
   init_strace();
