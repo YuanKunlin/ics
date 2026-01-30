@@ -20,6 +20,10 @@ int main() {
 
   init_ramdisk();
 
+#ifdef CONFIG_STRACE
+  init_strace();
+#endif
+
 #ifdef HAS_CTE
   init_irq();
 #endif
@@ -27,11 +31,6 @@ int main() {
   init_fs();
 
   init_proc();
-  printf("iwiwiwiwiwiiwiwii22222\n");
-#ifdef CONFIG_STRACE
-  printf("iwiwiwiwiwiiwiwii\n");
-  init_strace();
-#endif
 
   Log("Finish initialization");
 
