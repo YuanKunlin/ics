@@ -17,7 +17,7 @@ void strace_log_exit(uintptr_t retval);
 
 // 方便宏
 #define STRACE_ENTER(no, a0, a1, a2) \
-    if (!strace_enabled) printf("nonono!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
+    if (strace_enabled) strace_log_enter(no, a0, a1, a2)
 #define STRACE_EXIT(ret) \
     if (strace_enabled) strace_log_exit(ret)
 

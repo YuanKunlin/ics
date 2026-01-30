@@ -29,6 +29,7 @@ int main() {
   init_proc();
 
 #ifdef CONFIG_STRACE
+  printf("iwiwiwiwiwiiwiwii\n");
   init_strace();
 #endif
 
