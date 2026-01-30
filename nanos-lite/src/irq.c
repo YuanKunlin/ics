@@ -93,6 +93,7 @@ static Context* do_event(Event e, Context* c) {
           break;
       }
 #ifdef CONFIG_STRACE
+      printf("!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
       STRACE_EXIT(ret);
 #endif
 #ifdef __riscv_e

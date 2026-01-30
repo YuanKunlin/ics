@@ -26,8 +26,9 @@ static const char *syscall_name(uintptr_t no) {
     }
 }
 
-void strace_log_enter(uintptr_t syscall_no, 
-                      uintptr_t arg0, uintptr_t arg1, uintptr_t arg2) {
+void strace_log_enter(uintptr_t syscall_no, uintptr_t arg0, uintptr_t arg1, uintptr_t arg2) {
+    printf("[STRACE ENTER CALLED]\n");
+
     const char *name = syscall_name(syscall_no);
     
     switch (syscall_no) {
