@@ -46,6 +46,7 @@ int fs_open(const char *pathname, int flags, int mode) {
       return i;
     }
   }
+  printf("666666666666666\n");
   panic("File not found: %s", pathname);
 }
 
