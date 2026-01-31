@@ -21,6 +21,8 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
          ehdr.e_ident[EI_MAG2] == ELFMAG2 &&
          ehdr.e_ident[EI_MAG3] == ELFMAG3);
 
+  fs_lseek(fd, ehdr.e_phoff, SEEK_SET);
+  
   Elf_Phdr phdr;
   for (int i = 0; i < ehdr.e_phnum; i++) {
     fs_read(fd, &phdr, sizeof(phdr));
