@@ -12,25 +12,28 @@
 
 static uintptr_t loader(PCB *pcb, const char *filename) {
   int fd = fs_open(filename, 0, 0);
+
   Elf_Ehdr ehdr;
-  fs_read(fd, &ehdr, sizeof(Elf_Ehdr));
-  assert(*(uint32_t *)ehdr.e_ident == 0x464c457f);
+  fs_read(fd, &ehdr, sizeof(ehdr));
+
+  assert(*(uint32_t *)ehdr.e_ident == 0x464c457f); // ELF magic
 
   fs_lseek(fd, ehdr.e_phoff, SEEK_SET);
-  
+
   for (int i = 0; i < ehdr.e_phnum; i++) {
     Elf_Phdr phdr;
     fs_read(fd, &phdr, sizeof(phdr));
 
-    if (phdr.p_type == PT_LOAD) {
-      fs_lseek(fd, phdr.p_offset, SEEK_SET);
-      fs_read(fd, (void *)phdr.p_vaddr, phdr.p_filesz);
-      memset((void *)(phdr.p_vaddr + phdr.p_filesz),0,phdr.p_memsz - phdr.p_filesz);
-    }
+    if (phdr.p_type != PT_LOAD) continue;
+    fs_lseek(fd, phdr.p_offset, SEEK_SET);
+    fs_read(fd, (void *)phdr.p_vaddr, phdr.p_filesz);
+    memset((void *)(phdr.p_vaddr + phdr.p_filesz),0,phdr.p_memsz - phdr.p_filesz);
   }
+
   fs_close(fd);
   return ehdr.e_entry;
 }
+
 
 
 void naive_uload(PCB *pcb, const char *filename) {
