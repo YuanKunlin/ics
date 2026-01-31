@@ -22,7 +22,7 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
          ehdr.e_ident[EI_MAG3] == ELFMAG3);
 
   fs_lseek(fd, ehdr.e_phoff, SEEK_SET);
-  
+
   Elf_Phdr phdr;
   for (int i = 0; i < ehdr.e_phnum; i++) {
     fs_read(fd, &phdr, sizeof(phdr));
@@ -41,7 +41,7 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
 
 void naive_uload(PCB *pcb, const char *filename) {
   uintptr_t entry = loader(pcb, filename);
-  Log("Jump to entry = %p", entry);
+  Log("Jump to entry = %p\n", entry);
   ((void(*)())entry) ();
   printf("naive_uload should not return\n");
 }
