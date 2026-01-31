@@ -24,7 +24,7 @@ void init_proc() {
 
   Log("Initializing processes...");
 
-  naive_uload(pcb, "/bin/hello");
+  naive_uload(pcb, "/bin/file-test");
 
 }
 
