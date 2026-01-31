@@ -42,7 +42,7 @@ void init_fs() {
 int fs_open(const char *pathname, int flags, int mode) {
   printf("00000000000000\n");
   int sum = NR_FILES;
-  printf("00000000000000\n");
+  printf("888888888\n");
   for (int i = 0; i < sum; i++) {
     if (strcmp(file_table[i].name, pathname) == 0) {
       printf("66666666666\n");
