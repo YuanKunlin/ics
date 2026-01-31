@@ -17,8 +17,9 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
   assert(*(uint32_t *)ehdr.e_ident == 0x464c457f);
 
   fs_lseek(fd, ehdr.e_phoff, SEEK_SET);
-  Elf_Phdr phdr;
+  
   for (int i = 0; i < ehdr.e_phnum; i++) {
+    Elf_Phdr phdr;
     fs_read(fd, &phdr, sizeof(phdr));
 
     if (phdr.p_type == PT_LOAD) {
