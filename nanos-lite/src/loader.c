@@ -26,10 +26,9 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
     fs_read(fd, &phdr, sizeof(phdr));
 
     if (phdr.p_type == PT_LOAD) {
+      fs_lseek(fd, phdr.p_offset, SEEK_SET);
       fs_read(fd, (void *)phdr.p_vaddr, phdr.p_filesz);
-      memset((void *)(phdr.p_vaddr + phdr.p_filesz),
-             0,
-             phdr.p_memsz - phdr.p_filesz);
+      memset((void *)(phdr.p_vaddr + phdr.p_filesz),0,phdr.p_memsz - phdr.p_filesz);
     }
   }
 
