@@ -11,6 +11,7 @@
 #endif
 
 static uintptr_t loader(PCB *pcb, const char *filename) {
+  printf("00000000000000\n");
   int fd = fs_open(filename, 0, 0);
   printf("1111111111111111111\n");
   Elf_Ehdr ehdr;
