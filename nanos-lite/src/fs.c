@@ -40,15 +40,12 @@ void init_fs() {
 }
 
 int fs_open(const char *pathname, int flags, int mode) {
-  if(!pathname)printf("no!!!!!!!!\n");
   for (int i = 0; i < NR_FILES; i++) {
     if (strcmp(file_table[i].name, pathname) == 0) {
-      printf("66666666666\n");
       file_table[i].open_offset = 0;
       return i;
     }
   }
-  printf("777777777777\n");
   panic("File not found: %s", pathname);
 }
 
