@@ -14,10 +14,7 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
   int fd = fs_open(filename, 0, 0);
   Elf_Ehdr ehdr;
   fs_read(fd, &ehdr, sizeof(Elf_Ehdr));
-  assert(ehdr.e_ident[EI_MAG0] == ELFMAG0 &&
-         ehdr.e_ident[EI_MAG1] == ELFMAG1 &&
-         ehdr.e_ident[EI_MAG2] == ELFMAG2 &&
-         ehdr.e_ident[EI_MAG3] == ELFMAG3);
+  assert(*(uint32_t *)ehdr.e_ident == 0x464c457f);
 
   fs_lseek(fd, ehdr.e_phoff, SEEK_SET);
   Elf_Phdr phdr;
