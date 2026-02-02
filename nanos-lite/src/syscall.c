@@ -8,6 +8,10 @@ void do_syscall(Context *c) {
   a[1] = c->GPR2;
   a[2] = c->GPR3;
   a[3] = c->GPR4;
+
+
+  Log("syscall %d", a[0]);
+
   // uintptr_t syscall_no = c->GPR1;
   // uintptr_t arg0 = c->GPR2;
   // uintptr_t arg1 = c->GPR3;
