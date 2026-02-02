@@ -22,6 +22,8 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
 
   for (int i = 0; i < ehdr.e_phnum; i++) {
     Elf_Phdr phdr;
+    fs_lseek(fd,ehdr.e_phoff + i * sizeof(Elf_Phdr),SEEK_SET);
+    
     fs_read(fd, &phdr, sizeof(phdr));
 
     if (phdr.p_type != PT_LOAD) continue;
