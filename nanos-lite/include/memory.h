@@ -11,5 +11,7 @@
 
 void* new_page(size_t);
 int mm_brk(uintptr_t new_brk);
+void free_page(void *p);
+void init_mm();
 
 #endif

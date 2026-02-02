@@ -20,7 +20,6 @@ void free_page(void *p) {
 /* The brk() system call handler. */
 int mm_brk(uintptr_t new_brk) {
   if (brk == 0) {
-    // 第一次调用，初始化 brk
     brk = ROUNDUP(heap.start, PGSIZE);
   }
 
