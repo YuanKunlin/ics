@@ -11,7 +11,7 @@ void do_syscall(Context *c) {
 
 
   Log("syscall %d", a[0]);
-
+  printf("1\n");
   // uintptr_t syscall_no = c->GPR1;
   // uintptr_t arg0 = c->GPR2;
   // uintptr_t arg1 = c->GPR3;
