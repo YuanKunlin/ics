@@ -42,7 +42,7 @@ void do_syscall(Context *c) {
       break;
 
     case SYS_brk:
-      ret = mm_brk(c->GPR2);
+      ret = mm_brk(a[1]);
       break;
 
     case SYS_gettimeofday:
