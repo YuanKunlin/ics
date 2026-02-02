@@ -96,11 +96,11 @@ size_t fs_lseek(int fd, size_t offset, int whence) {
       new_offset = f->size + offset;
       break;
     default:
-      panic("Invalid whence: %d", whence);
+      return -1;
   }
 
   if (new_offset > f->size) {
-    panic("lseek out of file: %s", f->name);
+    return -1;
   }
 
   f->open_offset = new_offset;
