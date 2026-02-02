@@ -84,6 +84,7 @@ size_t fs_write(int fd, const void *buf, size_t len) {
 }
 
 size_t fs_lseek(int fd, size_t offset, int whence) {
+  printf("!!!!!!!\n");
   Log("fs_lseek: fd=%d offset=%d whence=%d", fd, offset, whence);
 
   Finfo *f = &file_table[fd];
