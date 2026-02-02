@@ -16,7 +16,7 @@ static uintptr_t loader(PCB *pcb, const char *filename) {
   Elf_Ehdr ehdr;
   fs_read(fd, &ehdr, sizeof(ehdr));
 
-  assert(*(uint32_t *)ehdr.e_ident == 0x464c457f); // ELF magic
+  assert(*(uint32_t *)ehdr.e_ident == 0x464c457f);
 
   fs_lseek(fd, ehdr.e_phoff, SEEK_SET);
 
