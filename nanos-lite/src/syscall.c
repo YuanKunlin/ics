@@ -22,12 +22,13 @@ void do_syscall(Context *c) {
     case SYS_yield:
       ret = 0;
       break;
+    
     case SYS_open:
-      c->GPRx = fs_open((const char *)a[1], a[2], a[3]);
+      ret = fs_open((const char *)a[1], a[2], a[3]);
       break;
 
     case SYS_read:
-      c->GPRx = fs_read(a[1], (void *)a[2], a[3]);
+      ret = fs_read(a[1], (void *)a[2], a[3]);
       break;
 
     case SYS_write: {
@@ -51,11 +52,11 @@ void do_syscall(Context *c) {
 
 
     case SYS_lseek:
-      c->GPRx = fs_lseek(a[1], a[2], a[3]);
+      ret = fs_lseek(a[1], a[2], a[3]);
       break;
 
     case SYS_close:
-      c->GPRx = fs_close(a[1]);
+      ret = fs_close(a[1]);
       break;
 
     case SYS_brk:
