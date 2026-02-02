@@ -68,14 +68,16 @@ size_t fs_read(int fd, void *buf, size_t len) {
 size_t fs_write(int fd, const void *buf, size_t len) {
   Finfo *f = &file_table[fd];
 
-  size_t remain = f->size - f->open_offset;
-  size_t write_len = len < remain ? len : remain;
+  if (f->open_offset >= f->size) {
+    return 0;
+  }
 
-  ramdisk_write(
-    buf,
-    f->disk_offset + f->open_offset,
-    write_len
-  );
+  size_t write_len = len;
+  if (f->open_offset + write_len > f->size) {
+    write_len = f->size - f->open_offset;
+  }
+
+  ramdisk_write(buf,f->disk_offset + f->open_offset,write_len);
 
   f->open_offset += write_len;
   return write_len;
