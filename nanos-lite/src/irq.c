@@ -1,8 +1,5 @@
 #include <common.h>
 #include <memory.h>
-#ifdef CONFIG_STRACE
-#include <strace.h>
-#endif
 #include "syscall.h"
 
 static Context* do_event(Event e, Context* c) {

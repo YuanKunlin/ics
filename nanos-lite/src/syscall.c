@@ -2,6 +2,9 @@
 #include "syscall.h"
 #include <memory.h>
 #include <fs.h>
+#ifdef CONFIG_STRACE
+#include <strace.h>
+#endif
 void do_syscall(Context *c) {
   uintptr_t a[4];
   a[0] = c->GPR1;
@@ -13,6 +16,10 @@ void do_syscall(Context *c) {
   // uintptr_t arg0 = c->GPR2;
   // uintptr_t arg1 = c->GPR3;
   // uintptr_t arg2 = c->GPR4;
+#ifdef CONFIG_STRACE
+  strace_log_enter(a[0],a[1],a[2],a[3]);
+#endif
+
   uintptr_t ret = 0;
   switch (a[0]) {
     case SYS_exit: 
@@ -85,5 +92,8 @@ void do_syscall(Context *c) {
   
     default: panic("Unhandled syscall ID = %d", a[0]);
   }
+#ifdef CONFIG_STRACE
+  strace_log_exit(ret);
+#endif
   c->GPRx = ret; // a0 返回值
 }

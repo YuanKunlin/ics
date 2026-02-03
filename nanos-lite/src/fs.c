@@ -34,6 +34,10 @@ static Finfo file_table[] __attribute__((used)) = {
 
 #define NR_FILES (sizeof(file_table) / sizeof(file_table[0]))
 
+const char *fs_fd_name(int fd) {
+  if (fd < 0 || fd >= NR_FILES) return NULL;
+  return file_table[fd].name;
+}
 
 void init_fs() {
   // TODO: initialize the size of /dev/fb

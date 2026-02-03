@@ -3,7 +3,16 @@
 #include <strace.h>
 #include "syscall.h"
 #include <stdio.h>
+#include <fs.h>
 
+static void print_fd(int fd) {
+  const char *name = fs_fd_name(fd);
+  if (name) {
+    printf("%d<%s>", fd, name);
+  } else {
+    printf("%d", fd);
+  }
+}
 
 int strace_enabled = 0;  // 默认关闭
 
@@ -33,20 +42,9 @@ void strace_log_enter(uintptr_t syscall_no, uintptr_t arg0, uintptr_t arg1, uint
     
     switch (syscall_no) {
         case SYS_write:
-            printf("[strace] %s(fd=%d, buf=0x%08x, count=%d\n)",
-                   name, arg0, arg1, arg2);
-            // 可以进一步打印字符串内容
-            if (arg0 == 1 && arg2 < 128) {  // stdout且长度合理
-                printf(" \"");
-                for (int i = 0; i < arg2 && i < 32; i++) {
-                    char c = *(char*)arg1;
-                    if (c >= 32 && c < 127) printf("%c", c);
-                    else printf("\\x%02x", c);
-                    arg1++;
-                }
-                if (arg2 > 32) printf("...");
-                printf("\"");
-            }
+            printf("[strace] write(");
+            print_fd(arg0);
+            printf(", 0x%08x, %d)", arg1, arg2);
             break;
             
         case SYS_exit:
@@ -54,14 +52,31 @@ void strace_log_enter(uintptr_t syscall_no, uintptr_t arg0, uintptr_t arg1, uint
             break;
             
         case SYS_open:
-            printf("[strace] %s(path=\"%s\", flags=0x%x, mode=0x%x\n)",
-                   name, (char*)arg0, arg1, arg2);
+            printf("[strace] open(\"%s\", %d, %d)",(char *)arg0, arg1, arg2);
             break;
             
         case SYS_brk:
             printf("[strace] %s(addr=0x%08x\n)", name, arg0);
             break;
             
+        case SYS_lseek:
+            printf("[strace] lseek(");
+            print_fd(arg0);
+            printf(", %d, %d)", arg1, arg2);
+            break;
+        
+        case SYS_read:
+            printf("[strace] read(");
+            print_fd(arg0);
+            printf(", 0x%08x, %d)", arg1, arg2);
+            break;
+
+        case SYS_close:
+            printf("[strace] close(");
+            print_fd(arg0);
+            printf(")");
+            break;
+
         default:
             printf("[strace] %s(%d, %d, %d\n)", name, arg0, arg1, arg2);
             break;
