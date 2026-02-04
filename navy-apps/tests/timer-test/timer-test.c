@@ -1,11 +1,23 @@
-#include <sys/time.h>
 #include <stdio.h>
+#include <sys/time.h>
 
 int main() {
-  struct timeval tv;
-  while(1){
-    gettimeofday(&tv, NULL);
-    if(tv.tv_usec==0)printf("time = %ld.%06ld\n", tv.tv_sec, tv.tv_usec);
+  struct timeval last, now;
+
+  gettimeofday(&last, NULL);
+
+  while (1) {
+    gettimeofday(&now, NULL);
+
+    long diff_us =
+      (now.tv_sec - last.tv_sec) * 1000000L +
+      (now.tv_usec - last.tv_usec);
+
+    if (diff_us >= 500000) {  // 0.5 秒
+      printf("0.5 second passed\n");
+      last = now;
+    }
   }
+
   return 0;
 }
