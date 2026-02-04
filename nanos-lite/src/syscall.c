@@ -7,7 +7,6 @@
 #ifdef CONFIG_STRACE
 #include <strace.h>
 #endif
-
 void do_syscall(Context *c) {
   uintptr_t a[4];
   a[0] = c->GPR1;
@@ -54,18 +53,17 @@ void do_syscall(Context *c) {
       break;
 
     case SYS_brk:
-      struct timeval *tv = (struct timeval *)a[1];
+      ret = mm_brk(a[1]);
+      break;
 
+    case SYS_gettimeofday:
+      struct timeval *tv = (struct timeval *)a[1];
       if (tv) {
         AM_TIMER_UPTIME_T uptime = io_read(AM_TIMER_UPTIME);
         tv->tv_sec  = uptime.us / 1000000;
         tv->tv_usec = uptime.us % 1000000;
       }
-      c->GPRx = 0;   // 成功
-      break;
-
-    case SYS_gettimeofday:
-      ret = 0;
+      c->GPRx = 0;
       break;
 
     case SYS_getpid:
