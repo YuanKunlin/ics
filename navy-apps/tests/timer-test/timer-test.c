@@ -3,7 +3,9 @@
 
 int main() {
   struct timeval tv;
-  gettimeofday(&tv, NULL);
-  printf("time = %ld.%06ld\n", tv.tv_sec, tv.tv_usec);
+  while(1){
+    gettimeofday(&tv, NULL);
+    if(tv.tv_usec==0)printf("time = %ld.%06ld\n", tv.tv_sec, tv.tv_usec);
+  }
   return 0;
 }
