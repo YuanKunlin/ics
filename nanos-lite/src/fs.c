@@ -27,8 +27,8 @@ size_t invalid_write(const void *buf, size_t offset, size_t len) {
 /* This is the information about all files in disk. */
 static Finfo file_table[] __attribute__((used)) = {
   [FD_STDIN]  = {"stdin", 0, 0, 0, invalid_read, invalid_write},
-  [FD_STDOUT] = {"stdout", 0, 0, 0,invalid_read, invalid_write},
-  [FD_STDERR] = {"stderr", 0, 0, 0,invalid_read, invalid_write},
+  [FD_STDOUT] = {"stdout", 0, 0, 0,invalid_read, serial_write},
+  [FD_STDERR] = {"stderr", 0, 0, 0,invalid_read, serial_write},
 #include "files.h"
 };
 
@@ -72,20 +72,26 @@ size_t fs_read(int fd, void *buf, size_t len) {
 size_t fs_write(int fd, const void *buf, size_t len) {
   Finfo *f = &file_table[fd];
 
-  if (f->open_offset >= f->size) {
-    return 0;
+  // 设备文件（如 stdout）
+  if (f->write) {
+    size_t ret = f->write(buf, f->open_offset, len);
+    return ret;
   }
 
-  size_t write_len = len;
-  if (f->open_offset + write_len > f->size) {
-    write_len = f->size - f->open_offset;
-  }
+  // 普通文件（ramdisk）
+  size_t remain = f->size - f->open_offset;
+  size_t write_len = len < remain ? len : remain;
 
-  ramdisk_write(buf,f->disk_offset + f->open_offset,write_len);
+  ramdisk_write(
+    buf,
+    f->disk_offset + f->open_offset,
+    write_len
+  );
 
   f->open_offset += write_len;
   return write_len;
 }
+
 
 size_t fs_lseek(int fd, size_t offset, int whence) {
   // Log("fs_lseek: fd=%d offset=%d whence=%d", fd, offset, whence);

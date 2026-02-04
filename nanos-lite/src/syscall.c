@@ -38,25 +38,9 @@ void do_syscall(Context *c) {
       ret = fs_read(a[1], (void *)a[2], a[3]);
       break;
 
-    case SYS_write: {
-      int fd = a[1];
-      const char *buf = (const char *)a[2];
-      size_t len = a[3];
-
-      if (fd == 1 || fd == 2) {
-        // === 终端输出 ===
-        for (size_t i = 0; i < len; i++) {
-          putch(buf[i]);
-        }
-        ret = len;
-      } else {
-        // === 文件系统写 ===
-        ret = fs_write(fd, buf, len);
-      }
-
+      case SYS_write:
+      ret = fs_write(a[1], (void *)a[2], a[3]);
       break;
-    }
-
 
     case SYS_lseek:
       ret = fs_lseek(a[1], a[2], a[3]);
