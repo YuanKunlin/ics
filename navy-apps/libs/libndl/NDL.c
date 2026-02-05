@@ -23,8 +23,10 @@ uint32_t NDL_GetTicks() {
 
 
 int NDL_PollEvent(char *buf, int len) {
-  if (evtdev < 0) return 0;
-
+  if (evtdev < 0) {
+    printf("no!!!!\n");
+    return 0;
+  }
   int n = read(evtdev, buf, len);
   if (n <= 0) return 0;
 
