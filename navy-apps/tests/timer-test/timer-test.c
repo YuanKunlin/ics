@@ -1,23 +1,18 @@
 #include <stdio.h>
-#include <sys/time.h>
+#include "../../libs/libndl/include/NDL.h"
 
 int main() {
-  struct timeval last, now;
+  NDL_Init(0);
 
-  gettimeofday(&last, NULL);
-
+  uint32_t last = 0;
   while (1) {
-    gettimeofday(&now, NULL);
-
-    long diff_us =
-      (now.tv_sec - last.tv_sec) * 1000000L +
-      (now.tv_usec - last.tv_usec);
-
-    if (diff_us >= 500000) {  // 0.5 秒
-      printf("0.5 second passed\n");
+    uint32_t now = NDL_GetTicks();
+    if (now - last >= 500) {
+      printf("tick = %u ms\n", now);
       last = now;
     }
   }
 
+  NDL_Quit();
   return 0;
 }

@@ -3,14 +3,24 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <sys/time.h>
 
+static struct timeval boot_time;
 static int evtdev = -1;
 static int fbdev = -1;
 static int screen_w = 0, screen_h = 0;
 
 uint32_t NDL_GetTicks() {
-  return 0;
+  struct timeval now;
+  gettimeofday(&now, NULL);
+
+  uint64_t ms =
+    (now.tv_sec - boot_time.tv_sec) * 1000 +
+    (now.tv_usec - boot_time.tv_usec) / 1000;
+
+  return (uint32_t)ms;
 }
+
 
 int NDL_PollEvent(char *buf, int len) {
   return 0;
@@ -57,6 +67,7 @@ int NDL_Init(uint32_t flags) {
   if (getenv("NWM_APP")) {
     evtdev = 3;
   }
+  gettimeofday(&boot_time, NULL);
   return 0;
 }
 
