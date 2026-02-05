@@ -104,7 +104,7 @@ size_t fb_write(const void *buf, size_t offset, size_t len) {
     x = 0;
     Log("draw at (%d, %d), w=%d", x, y, line_pixels);
   }
-
+  Log("use once");
   return len;
 }
 
