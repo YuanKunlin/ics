@@ -72,9 +72,9 @@ size_t dispinfo_read(void *buf, size_t offset, size_t len) {
 #include <amdev.h>
 
 size_t fb_write(const void *buf, size_t offset, size_t len) {
-  int pixel_offset = offset / 4;
+  // int pixel_offset = offset / 4;
 
-  int x = pixel_offset % screen_w;
+  int x = offset % screen_w;
   int y = offset / screen_w ;
 
   int total_pixels = len / 4;
