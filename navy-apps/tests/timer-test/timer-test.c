@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "../../libs/libndl/include/NDL.h"
+#include <NDL.h>
 
 int main() {
   NDL_Init(0);
