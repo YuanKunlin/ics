@@ -38,7 +38,6 @@ void do_syscall(Context *c) {
 
     case SYS_read:
       ret = fs_read(a[1], (void *)a[2], a[3]);
-      printf("a[1]:%d, (void *)a[2], a[3]\n",a[1]);
       break;
 
       case SYS_write:

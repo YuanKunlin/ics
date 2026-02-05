@@ -58,6 +58,14 @@ int fs_open(const char *pathname, int flags, int mode) {
 size_t fs_read(int fd, void *buf, size_t len) {
   Finfo *f = &file_table[fd];
 
+  //设备文件
+  if (f->read != NULL) {
+    size_t ret = f->read(buf, f->open_offset, len);
+    f->open_offset += ret;
+    return ret;
+  }
+
+  //普通文件
   size_t remain = f->size - f->open_offset;
   size_t read_len = len < remain ? len : remain;
 
