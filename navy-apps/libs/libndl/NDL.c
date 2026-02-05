@@ -79,7 +79,9 @@ int NDL_Init(uint32_t flags) {
     evtdev = 3;
   } else {
     // 非 NWM：自己打开
+    printf("2222\n");
     evtdev = open("/dev/events", 0);
+    printf("evtdev = %d\n", evtdev);
   }
 
   return 0;
