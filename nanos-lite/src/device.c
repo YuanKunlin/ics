@@ -85,16 +85,16 @@ size_t fb_write(const void *buf, size_t offset, size_t len) {
     if (line_pixels > total_pixels) {
       line_pixels = total_pixels;
     }
-
+    bool do_sync = (total_pixels <= line_pixels);
     AM_GPU_FBDRAW_T draw = {
       .x = x,
       .y = y,
       .w = line_pixels,
       .h = 1,
       .pixels = (void *)pixels,
-      .sync = true,
+      .sync = do_sync,
     };
-
+    Log("draw at (%d, %d), w=%d", x, y, line_pixels);
     ioe_write(AM_GPU_FBDRAW, &draw);
 
     pixels += line_pixels;
@@ -102,7 +102,6 @@ size_t fb_write(const void *buf, size_t offset, size_t len) {
 
     y++;
     x = 0;
-    Log("draw at (%d, %d), w=%d", x, y, line_pixels);
   }
   Log("use once");
   return len;
