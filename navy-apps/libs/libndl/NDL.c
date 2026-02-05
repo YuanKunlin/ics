@@ -66,8 +66,8 @@ void NDL_DrawRect(uint32_t *pixels, int x, int y, int w, int h) {
 
   for (int row = 0; row < h; row++) {
     off_t offset = ((y + row) * screen_w + x) * 4;
-    write(fd, pixels + row * w, w * 4);
     lseek(fd, offset, SEEK_SET);
+    write(fd, pixels + row * w, w * 4);
   }
 
   close(fd);
