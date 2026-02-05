@@ -40,7 +40,7 @@ int NDL_PollEvent(char *buf, int len) {
 void NDL_OpenCanvas(int *w, int *h) {
   int buf_size = 1024; 
   char * buf = (char *)malloc(buf_size * sizeof(char));
-  int fd = open("/proc/dispinfo", 0, 0);
+  int fd = open("/dev/dispinfo", 0, 0);
   int ret = read(fd, buf, buf_size);
   assert(ret < buf_size); // to be cautious...
   assert(close(fd) == 0);
