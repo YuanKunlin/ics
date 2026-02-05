@@ -23,7 +23,12 @@ uint32_t NDL_GetTicks() {
 
 
 int NDL_PollEvent(char *buf, int len) {
-  return 0;
+  if (evtdev < 0) return 0;
+
+  int n = read(evtdev, buf, len);
+  if (n <= 0) return 0;
+
+  return n;
 }
 
 void NDL_OpenCanvas(int *w, int *h) {

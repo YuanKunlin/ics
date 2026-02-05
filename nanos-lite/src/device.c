@@ -24,7 +24,30 @@ size_t serial_write(const void *buf, size_t offset, size_t len) {
 
 
 size_t events_read(void *buf, size_t offset, size_t len) {
-  return 0;
+  AM_INPUT_KEYBRD_T ev = io_read(AM_INPUT_KEYBRD);
+
+  if (ev.keycode == AM_KEY_NONE) {
+    return 0;  // 没有事件
+  }
+
+  const char *name = keyname[ev.keycode];
+  if (name == NULL) {
+    name = "UNKNOWN";
+  }
+
+  // kd / ku
+  const char *type = ev.keydown ? "kd" : "ku";
+
+  // 生成字符串
+  int n = snprintf((char *)buf, len, "%s %s\n", type, name);
+  if (n < 0) return 0;
+
+  // 防止越界
+  if ((size_t)n > len) {
+    n = len;
+  }
+
+  return n;
 }
 
 size_t dispinfo_read(void *buf, size_t offset, size_t len) {
