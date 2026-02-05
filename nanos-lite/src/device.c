@@ -73,23 +73,37 @@ size_t dispinfo_read(void *buf, size_t offset, size_t len) {
 
 size_t fb_write(const void *buf, size_t offset, size_t len) {
   int pixel_offset = offset / 4;
-
   int x = pixel_offset % screen_w;
   int y = pixel_offset / screen_w;
 
-  int w = len / 4;
-  int h = 1;
+  int total_pixels = len / 4;
+  const uint32_t *pixels = (const uint32_t *)buf;
 
-  AM_GPU_FBDRAW_T draw = {
-    .x = x,
-    .y = y,
-    .w = w,
-    .h = h,
-    .pixels = (void *)buf,
-    .sync = true,
-  };
+  while (total_pixels > 0) {
+    int line_pixels = screen_w - x;
+    if (line_pixels > total_pixels) {
+      line_pixels = total_pixels;
+    }
 
-  ioe_write(AM_GPU_FBDRAW, &draw);
+    AM_GPU_FBDRAW_T draw = {
+      .x = x,
+      .y = y,
+      .w = line_pixels,
+      .h = 1,
+      .pixels = (void *)pixels,
+      .sync = true,
+    };
+
+    ioe_write(AM_GPU_FBDRAW, &draw);
+
+    total_pixels -= line_pixels;
+    pixels += line_pixels;
+    y++;
+    x = 0;
+
+    if (y >= screen_h) break;
+  }
+
   return len;
 }
 
