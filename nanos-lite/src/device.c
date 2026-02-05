@@ -73,11 +73,12 @@ size_t dispinfo_read(void *buf, size_t offset, size_t len) {
 
 size_t fb_write(const void *buf, size_t offset, size_t len) {
   int pixel_offset = offset / 4;
+
   int x = pixel_offset % screen_w;
   int y = pixel_offset / screen_w;
 
   int total_pixels = len / 4;
-  const uint32_t *pixels = (const uint32_t *)buf;
+  const uint32_t *pixels = buf;
 
   while (total_pixels > 0) {
     int line_pixels = screen_w - x;
@@ -96,12 +97,11 @@ size_t fb_write(const void *buf, size_t offset, size_t len) {
 
     ioe_write(AM_GPU_FBDRAW, &draw);
 
-    total_pixels -= line_pixels;
     pixels += line_pixels;
+    total_pixels -= line_pixels;
+
     y++;
     x = 0;
-
-    if (y >= screen_h) break;
   }
 
   return len;
