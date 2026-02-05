@@ -29,7 +29,6 @@ int NDL_PollEvent(char *buf, int len) {
   }
   int n = read(evtdev, buf, len);
   if (n <= 0) {
-    // printf("no!!!!!!\n");
     return 0;
   }
   return n;
