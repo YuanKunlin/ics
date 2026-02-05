@@ -49,7 +49,6 @@ void init_fs() {
   for (int i = 0; i < NR_FILES; i++) {
     if (strcmp(file_table[i].name, "/dev/fb") == 0) {
       file_table[i].size = cfg.width * cfg.height * 4;
-      printf("size = %d\n",file_table[i].size);
     }
   }
 }
