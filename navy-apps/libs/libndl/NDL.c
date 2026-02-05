@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <sys/time.h>
 
 static struct timeval boot_time;
@@ -24,7 +25,6 @@ uint32_t NDL_GetTicks() {
 
 int NDL_PollEvent(char *buf, int len) {
   if (evtdev < 0) {
-    printf("no!!!!\n");
     return 0;
   }
   int n = read(evtdev, buf, len);
@@ -71,10 +71,16 @@ int NDL_QueryAudio() {
 }
 
 int NDL_Init(uint32_t flags) {
-  if (getenv("NWM_APP")) {
+  const char *nwm = getenv("NWM_APP");
+
+  if (nwm) {
+    // NWM 模式：fd 已经约定好了
     evtdev = 3;
+  } else {
+    // 非 NWM：自己打开
+    evtdev = open("/dev/events", 0);
   }
-  gettimeofday(&boot_time, NULL);
+
   return 0;
 }
 
