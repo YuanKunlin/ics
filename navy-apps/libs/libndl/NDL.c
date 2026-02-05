@@ -38,28 +38,69 @@ int NDL_PollEvent(char *buf, int len) {
 }
 
 void NDL_OpenCanvas(int *w, int *h) {
-  int fd = open("/dev/dispinfo", 0);
-  assert(fd >= 0);
-
-  char buf[128];
-  int n = read(fd, buf, sizeof(buf) - 1);
-  buf[n] = '\0';
-  close(fd);
-
-  int sw = 0, sh = 0;
-  sscanf(buf, "WIDTH:%d\nHEIGHT:%d\n", &sw, &sh);
-
-  printf("Screen size: %d x %d\n", sw, sh);
-
-  if (*w == 0 || *h == 0) {
-    *w = sw;
-    *h = sh;
+int buf_size = 1024; 
+  char * buf = (char *)malloc(buf_size * sizeof(char));
+  int fd = open("/dev/dispinfo", 0, 0);
+  int ret = read(fd, buf, buf_size);
+  assert(ret < buf_size); // to be cautious...
+  assert(close(fd) == 0);
+ 
+  int i = 0;
+  int width = 0, height = 0;
+//使用 strncmp 函数检查字符串 "WIDTH" 是否位于 buf 中 i 处开始的位置，以确保文件内容的格式正确。
+  assert(strncmp(buf + i, "WIDTH", 5) == 0);
+  //这一行将 i 增加 5，以跳过字符串 "WIDTH"。
+  i += 5;
+  for (; i < buf_size; ++i) {
+      if (buf[i] == ':') { i++; break; }
+      assert(buf[i] == ' ');
   }
-
-  assert(*w <= sw && *h <= sh);
-
-  screen_w = *w;
-  screen_h = *h;
+  for (; i < buf_size; ++i) {
+    //检查当前字符是否是数字字符。如果是，它跳出循环以开始解析宽度值。
+      if (buf[i] >= '0' && buf[i] <= '9') break;
+      assert(buf[i] == ' ');
+  }
+  for (; i < buf_size; ++i) {
+    
+      if (buf[i] >= '0' && buf[i] <= '9') {
+        //检查当前字符是否是数字字符。如果是，它将当前字符的数字值添加到 width 变量中。
+          width = width * 10 + buf[i] - '0';
+      } else {
+          break;
+      }
+  }
+  assert(buf[i++] == '\n');
+ 
+  assert(strncmp(buf + i, "HEIGHT", 6) == 0);
+  i += 6;
+  for (; i < buf_size; ++i) {
+      if (buf[i] == ':') { i++; break; }
+      assert(buf[i] == ' ');
+  }
+  for (; i < buf_size; ++i) {
+      if (buf[i] >= '0' && buf[i] <= '9') break;
+      assert(buf[i] == ' ');
+  }
+  for (; i < buf_size; ++i) {
+      if (buf[i] >= '0' && buf[i] <= '9') {
+          height = height * 10 + buf[i] - '0';
+      } else {
+          break;
+      }
+  }
+ 
+  free(buf);
+ 
+  screen_w = width;
+  screen_h = height;
+if (*w == 0 && *h == 0) {
+    *w = screen_w;
+    *h = screen_h;
+  }
+  canvas_w = *w;
+  canvas_h = *h;
+  canvas_x=(screen_w - canvas_w) / 2;
+  canvas_y=(screen_h - canvas_h) / 2;
 }
 
 void NDL_DrawRect(uint32_t *pixels, int x, int y, int w, int h) {
