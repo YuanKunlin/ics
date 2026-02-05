@@ -61,6 +61,16 @@ void NDL_OpenCanvas(int *w, int *h) {
 }
 
 void NDL_DrawRect(uint32_t *pixels, int x, int y, int w, int h) {
+  int fd = open("/dev/fb", 0);
+  assert(fd >= 0);
+
+  for (int row = 0; row < h; row++) {
+    off_t offset = ((y + row) * screen_w + x) * 4;
+    write(fd, pixels + row * w, w * 4);
+    lseek(fd, offset, SEEK_SET);
+  }
+
+  close(fd);
 }
 
 void NDL_OpenAudio(int freq, int channels, int samples) {

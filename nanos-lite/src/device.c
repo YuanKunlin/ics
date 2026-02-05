@@ -14,6 +14,10 @@ static const char *keyname[256] __attribute__((used)) = {
   AM_KEYS(NAME)
 };
 
+
+static int screen_w = 0;
+static int screen_h = 0;
+
 size_t serial_write(const void *buf, size_t offset, size_t len) {
   const char *p = (const char *)buf;
   for (size_t i = 0; i < len; i++) {
@@ -65,11 +69,35 @@ size_t dispinfo_read(void *buf, size_t offset, size_t len) {
   return len;
 }
 
+#include <amdev.h>
+
 size_t fb_write(const void *buf, size_t offset, size_t len) {
-  return 0;
+  int pixel_offset = offset / 4;
+
+  int x = pixel_offset % screen_w;
+  int y = pixel_offset / screen_w;
+
+  int w = len / 4;
+  int h = 1;
+
+  AM_GPU_FBDRAW_T draw = {
+    .x = x,
+    .y = y,
+    .w = w,
+    .h = h,
+    .pixels = (void *)buf,
+    .sync = true,
+  };
+
+  ioe_write(AM_GPU_FBDRAW, &draw);
+  return len;
 }
 
 void init_device() {
   Log("Initializing devices...");
   ioe_init();
+
+  AM_GPU_CONFIG_T cfg = io_read(AM_GPU_CONFIG);
+  screen_w = cfg.width;
+  screen_h = cfg.height;
 }

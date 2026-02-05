@@ -32,6 +32,7 @@ static Finfo file_table[] __attribute__((used)) = {
   [FD_STDERR] = {"stderr", 0, 0, 0,invalid_read, serial_write},
   {"/dev/events",0 ,0 ,0 ,events_read, invalid_write},
   {"/dev/dispinfo", 0, 0, 0, dispinfo_read, invalid_write},
+  {"/dev/fb", 0, 0, 0, invalid_read, fb_write},
 #include "files.h"
 };
 
@@ -43,7 +44,13 @@ const char *fs_fd_name(int fd) {
 }
 
 void init_fs() {
-  // TODO: initialize the size of /dev/fb
+  AM_GPU_CONFIG_T cfg = io_read(AM_GPU_CONFIG);
+
+  for (int i = 0; i < NR_FILES; i++) {
+    if (strcmp(file_table[i].name, "/dev/fb") == 0) {
+      file_table[i].size = cfg.width * cfg.height * 4;
+    }
+  }
 }
 
 int fs_open(const char *pathname, int flags, int mode) {
