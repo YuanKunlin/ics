@@ -114,6 +114,11 @@ size_t fs_write(int fd, const void *buf, size_t len) {
 size_t fs_lseek(int fd, size_t offset, int whence) {
   // Log("fs_lseek: fd=%d offset=%d whence=%d", fd, offset, whence);
 
+  if (fd <= 2) {
+    Log("ignore lseek %s", file_table[fd].name);
+    return 0;
+  }
+
   Finfo *f = &file_table[fd];
   size_t new_offset;
 
@@ -131,7 +136,7 @@ size_t fs_lseek(int fd, size_t offset, int whence) {
       return -1;
   }
 
-  if (new_offset > f->size) {
+  if (new_offset < 0 || new_offset > f->size) {
     return -1;
   }
 
