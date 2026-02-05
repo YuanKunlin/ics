@@ -75,7 +75,7 @@ size_t fb_write(const void *buf, size_t offset, size_t len) {
   int pixel_offset = offset / 4;
 
   int x = pixel_offset % screen_w;
-  int y = pixel_offset / screen_w;
+  int y = offset / screen_w ;
 
   int total_pixels = len / 4;
   const uint32_t *pixels = buf;
