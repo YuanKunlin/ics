@@ -37,6 +37,7 @@ void do_syscall(Context *c) {
       break;
 
     case SYS_read:
+      assert(0);
       ret = fs_read(a[1], (void *)a[2], a[3]);
       break;
 
