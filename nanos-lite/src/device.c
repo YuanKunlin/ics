@@ -39,7 +39,7 @@ size_t events_read(void *buf, size_t offset, size_t len) {
   const char *type = ev.keydown ? "kd" : "ku";
 
   // 生成字符串
-  int n = snprintf((char *)buf, len, "%s %s\n", type, name);
+  int n = snprintf((char *)buf, len, "%s %s", type, name);
   if (n < 0) return 0;
 
   // 防止越界
