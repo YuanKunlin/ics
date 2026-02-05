@@ -11,6 +11,8 @@ static struct timeval boot_time;
 static int evtdev = -1;
 static int fbdev = -1;
 static int screen_w = 0, screen_h = 0;
+static int canvas_w=0,canvas_h=0;
+static int canvas_x=0,canvas_y=0;
 
 uint32_t NDL_GetTicks() {
   struct timeval now;
@@ -61,7 +63,7 @@ void NDL_OpenCanvas(int *w, int *h) {
 }
 
 void NDL_DrawRect(uint32_t *pixels, int x, int y, int w, int h) {
-  int fd = open("/dev/fb", 0);
+  int fd = open("/dev/fb", 0,0);
   assert(fd >= 0);
 
   for (int row = 0; row < h; row++) {
@@ -69,8 +71,6 @@ void NDL_DrawRect(uint32_t *pixels, int x, int y, int w, int h) {
     lseek(fd, offset, SEEK_SET);
     write(fd, pixels + row * w, w * 4);
   }
-
-  close(fd);
 }
 
 void NDL_OpenAudio(int freq, int channels, int samples) {
