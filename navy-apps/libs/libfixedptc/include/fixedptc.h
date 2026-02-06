@@ -127,35 +127,36 @@ typedef	__uint128_t fixedptud;
 
 /* Multiplies a fixedpt number with an integer, returns the result. */
 static inline fixedpt fixedpt_muli(fixedpt A, int B) {
-	return 0;
+	return (fixedpt)((int64_t)A * (int64_t)B);
 }
 
 /* Divides a fixedpt number with an integer, returns the result. */
 static inline fixedpt fixedpt_divi(fixedpt A, int B) {
-	return 0;
+	return (fixedpt)((int64_t)A / (int64_t)B);
 }
 
 /* Multiplies two fixedpt numbers, returns the result. */
 static inline fixedpt fixedpt_mul(fixedpt A, fixedpt B) {
-	return 0;
+	return (fixedpt)(((fixedptd)A * (fixedptd)B) >> FIXEDPT_FBITS);
 }
 
 
 /* Divides two fixedpt numbers, returns the result. */
 static inline fixedpt fixedpt_div(fixedpt A, fixedpt B) {
-	return 0;
+	return (fixedpt)(((fixedptd)A << FIXEDPT_FBITS) / (fixedptd)B);
 }
 
 static inline fixedpt fixedpt_abs(fixedpt A) {
-	return 0;
+	if (A == INT32_MIN)return INT32_MAX;
+	return (A < 0) ? -A : A;
 }
 
 static inline fixedpt fixedpt_floor(fixedpt A) {
-	return 0;
+	return A & ~FIXEDPT_FMASK;
 }
 
 static inline fixedpt fixedpt_ceil(fixedpt A) {
-	return 0;
+	return (A + FIXEDPT_FMASK) & ~FIXEDPT_FMASK;
 }
 
 /*
@@ -226,6 +227,29 @@ static inline fixedpt fixedpt_pow(fixedpt n, fixedpt exp) {
 	if (n < 0)
 		return 0;
 	return (fixedpt_exp(fixedpt_mul(fixedpt_ln(n), exp)));
+}
+
+fixedpt fixedpt_fromfloat(void *p){
+	uint32_t u = *(uint32_t *)p;
+
+	int sign = (u >> 31) & 1;
+	int exp  = (u >> 23) & 0xff;
+	uint32_t frac = u & 0x7fffff;
+
+	uint32_t mant = frac | (1 << 23);
+
+	int shift = exp - 127 + FIXEDPT_FBITS - 23;
+
+	int64_t val;
+	if (shift >= 0)
+		val = (int64_t)mant << shift;
+	else
+		val = (int64_t)mant >> (-shift);
+
+	if (sign)
+		val = -val;
+
+	return (fixedpt)val;
 }
 
 #ifdef __cplusplus

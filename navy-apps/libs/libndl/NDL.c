@@ -38,7 +38,7 @@ int NDL_PollEvent(char *buf, int len) {
 }
 
 void NDL_OpenCanvas(int *w, int *h) {
-  int fd = open("/dev/dispinfo", 0);
+  int fd = open("/proc/dispinfo", O_RDONLY);
   assert(fd >= 0);
 
   char buf[128];
