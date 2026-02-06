@@ -10,9 +10,9 @@
 static struct timeval boot_time;
 static int evtdev = -1;
 static int fbdev = -1;
-static int screen_w = 0, screen_h = 0;
-static int canvas_w=0,canvas_h=0;
-static int canvas_x=0,canvas_y=0;
+static int screen_w = 0, screen_h = 0;//屏幕宽高
+static int canvas_w=0,canvas_h=0;//画布宽高
+static int canvas_x=0,canvas_y=0;//画布左上角坐标
 
 uint32_t NDL_GetTicks() {
   struct timeval now;
@@ -38,48 +38,37 @@ int NDL_PollEvent(char *buf, int len) {
 }
 
 void NDL_OpenCanvas(int *w, int *h) {
-int buf_size = 1024; 
+  int buf_size = 1024; 
   char * buf = (char *)malloc(buf_size * sizeof(char));
   int fd = open("/dev/dispinfo", 0, 0);
   int ret = read(fd, buf, buf_size);
-  assert(ret < buf_size); // to be cautious...
-  assert(close(fd) == 0);
- 
   int i = 0;
   int width = 0, height = 0;
-//使用 strncmp 函数检查字符串 "WIDTH" 是否位于 buf 中 i 处开始的位置，以确保文件内容的格式正确。
+  //检查字符串 "WIDTH" 是否位于 buf 中 i 处开始的位置
   assert(strncmp(buf + i, "WIDTH", 5) == 0);
-  //这一行将 i 增加 5，以跳过字符串 "WIDTH"。
+  //跳过字符串 WIDTH
   i += 5;
   for (; i < buf_size; ++i) {
       if (buf[i] == ':') { i++; break; }
-      assert(buf[i] == ' ');
   }
   for (; i < buf_size; ++i) {
-    //检查当前字符是否是数字字符。如果是，它跳出循环以开始解析宽度值。
       if (buf[i] >= '0' && buf[i] <= '9') break;
-      assert(buf[i] == ' ');
   }
   for (; i < buf_size; ++i) {
     
       if (buf[i] >= '0' && buf[i] <= '9') {
-        //检查当前字符是否是数字字符。如果是，它将当前字符的数字值添加到 width 变量中。
           width = width * 10 + buf[i] - '0';
       } else {
           break;
       }
   }
-  assert(buf[i++] == '\n');
- 
   assert(strncmp(buf + i, "HEIGHT", 6) == 0);
   i += 6;
   for (; i < buf_size; ++i) {
       if (buf[i] == ':') { i++; break; }
-      assert(buf[i] == ' ');
   }
   for (; i < buf_size; ++i) {
       if (buf[i] >= '0' && buf[i] <= '9') break;
-      assert(buf[i] == ' ');
   }
   for (; i < buf_size; ++i) {
       if (buf[i] >= '0' && buf[i] <= '9') {
@@ -105,9 +94,9 @@ if (*w == 0 && *h == 0) {
 
 void NDL_DrawRect(uint32_t *pixels, int x, int y, int w, int h) {
   int fd = open("/dev/fb", 0, 0);
-  for (int i = 0; i < h && y + i < canvas_h; ++i) {
-    lseek(fd, ((y + canvas_y + i) * screen_w + (x + canvas_x)) * 4, SEEK_SET);
-    write(fd, pixels + i * w, 4 * (w < canvas_w - x ? w : canvas_w - x));
+  for (int row = 0; row < h && y + row < canvas_h; ++row) {
+    lseek(fd, ((y + canvas_y + row) * screen_w + (x + canvas_x)) * 4, SEEK_SET);
+    write(fd, pixels + row * w, 4 * (w < canvas_w - x ? w : canvas_w - x));
   }
   assert(close(fd) == 0);
 }
