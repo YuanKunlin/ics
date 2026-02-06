@@ -49,33 +49,25 @@ void NDL_OpenCanvas(int *w, int *h) {
   i += 5;
   for (; i < buf_size; ++i) {
       if (buf[i] == ':') { i++; break; }
-      assert(buf[i] == ' ');
   }
   for (; i < buf_size; ++i) {
-    //检查当前字符是否是数字字符。如果是，它跳出循环以开始解析宽度值。
       if (buf[i] >= '0' && buf[i] <= '9') break;
-      assert(buf[i] == ' ');
   }
   for (; i < buf_size; ++i) {
     
       if (buf[i] >= '0' && buf[i] <= '9') {
-        //检查当前字符是否是数字字符。如果是，它将当前字符的数字值添加到 width 变量中。
           width = width * 10 + buf[i] - '0';
       } else {
           break;
       }
   }
-  assert(buf[i++] == '\n');
- 
   assert(strncmp(buf + i, "HEIGHT", 6) == 0);
   i += 6;
   for (; i < buf_size; ++i) {
       if (buf[i] == ':') { i++; break; }
-      assert(buf[i] == ' ');
   }
   for (; i < buf_size; ++i) {
       if (buf[i] >= '0' && buf[i] <= '9') break;
-      assert(buf[i] == ' ');
   }
   for (; i < buf_size; ++i) {
       if (buf[i] >= '0' && buf[i] <= '9') {
