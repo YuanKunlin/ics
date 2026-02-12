@@ -42,7 +42,7 @@ static void sh_handle_cmd(const char *cmd) {
   if (name[0] == '\0')
     return;
 
-  // 内建命令 help
+  //help
   if (strcmp(name, "help") == 0) {
     sh_printf("Commands:\n");
     sh_printf("  <prog>    run /bin/<prog> (args ignored)\n");
@@ -50,7 +50,7 @@ static void sh_handle_cmd(const char *cmd) {
     sh_printf("  clear     clear screen\n");
     return;
   }
-  // 内建命令 clear
+  //clear
   if (strcmp(name, "clear") == 0) {
     term->clear();
     return;
