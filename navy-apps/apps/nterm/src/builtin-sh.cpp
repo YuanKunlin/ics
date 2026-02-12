@@ -56,11 +56,12 @@ static void sh_handle_cmd(const char *cmd) {
     return;
   }
 
-  execve(name, NULL, NULL);
+  execvp(name, NULL);
 }
 
 
 void builtin_sh_run() {
+  setenv("PATH", "/bin", 0);
   sh_banner();
   sh_prompt();
 
