@@ -3,6 +3,7 @@
 #include <memory.h>
 #include <fs.h>
 #include <sys/time.h>
+#include <proc.h>
 
 #ifdef CONFIG_STRACE
 #include <strace.h>
@@ -25,7 +26,8 @@ void do_syscall(Context *c) {
   uintptr_t ret = 0;
   switch (a[0]) {
     case SYS_exit: 
-      halt(a[1]); 
+      naive_uload(NULL, "/bin/menu");
+      panic("Should not reach here");
       break;
     
     case SYS_yield:
@@ -70,10 +72,19 @@ void do_syscall(Context *c) {
       ret = 1;
       break;
 
+    case SYS_execve:
+      const char *fname = (const char *)(uintptr_t)a[1];
+      if (fname == NULL) {
+        ret = -1;
+        break;
+      }
+      naive_uload(NULL, fname);
+      panic("Should not reach here");
+      break;
+
     case SYS_fstat:
     case SYS_time:
     case SYS_signal:
-    case SYS_execve:
     case SYS_fork:
     case SYS_link:
     case SYS_unlink:

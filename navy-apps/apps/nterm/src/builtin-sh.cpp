@@ -23,7 +23,42 @@ static void sh_prompt() {
 }
 
 static void sh_handle_cmd(const char *cmd) {
+  if (cmd == NULL)
+    return;
+  while (*cmd == ' ' || *cmd == '\t')
+    cmd++;
+  if (*cmd == '\0')
+    return;
+
+  char name[64];
+  int n = 0;
+  while (cmd[n] && cmd[n] != ' ' && cmd[n] != '\t' && cmd[n] != '\n' &&
+         cmd[n] != '\r' && n < (int)sizeof(name) - 1) {
+    name[n] = cmd[n];
+    n++;
+  }
+  name[n] = '\0';
+
+  if (name[0] == '\0')
+    return;
+
+  // 内建命令 help
+  if (strcmp(name, "help") == 0) {
+    sh_printf("Commands:\n");
+    sh_printf("  <prog>    run /bin/<prog> (args ignored)\n");
+    sh_printf("  help      show this help\n");
+    sh_printf("  clear     clear screen\n");
+    return;
+  }
+  // 内建命令 clear
+  if (strcmp(name, "clear") == 0) {
+    term->clear();
+    return;
+  }
+
+  execve(name, NULL, NULL);
 }
+
 
 void builtin_sh_run() {
   sh_banner();
