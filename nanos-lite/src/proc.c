@@ -24,7 +24,7 @@ void init_proc() {
 
   Log("Initializing processes...");
 
-  naive_uload(pcb, "/bin/nterm");
+  naive_uload(pcb, "/bin/bird");
 
 }
 
