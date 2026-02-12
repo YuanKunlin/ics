@@ -2,6 +2,7 @@
 #include <sdl-timer.h>
 #include <stdio.h>
 #include <assert.h>
+#include <unistd.h>
 
 extern uint32_t sdl_start_ticks;
 SDL_TimerID SDL_AddTimer(uint32_t interval, SDL_NewTimerCallback callback, void *param) {
@@ -19,5 +20,8 @@ uint32_t SDL_GetTicks() {
 }
 
 void SDL_Delay(uint32_t ms) {
-  usleep(ms * 1000);
+  uint32_t start = NDL_GetTicks();
+  while (NDL_GetTicks() - start < ms) {
+  // busy wait
+  }
 }
