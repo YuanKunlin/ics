@@ -169,6 +169,7 @@ int open(const char *path, int flags, ...) {
   } else if (strcmp(path, "/dev/sbctl") == 0) {
     return sbctl_fd;
   } else {
+    printf("Redirecting file open: %s\n", path);
     char newpath[512];
     return glibc_open(redirect_path(newpath, path), flags);
   }

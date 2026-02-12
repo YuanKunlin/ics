@@ -11,11 +11,45 @@ SDL_Surface* IMG_Load_RW(SDL_RWops *src, int freesrc) {
   return NULL;
 }
 
-SDL_Surface* IMG_Load(const char *filename) {
-  return NULL;
+SDL_Surface *IMG_Load(const char *filename) {
+  assert(filename);
+
+  FILE *fp = fopen(filename, "rb");
+  if (!fp) {
+    assert(0);
+    return NULL;
+  }
+
+  fseek(fp, 0, SEEK_END);
+  long size = ftell(fp);
+  fseek(fp, 0, SEEK_SET);
+
+  if (size <= 0) {
+    fclose(fp);
+    return NULL;
+  }
+
+  uint8_t *buf = (uint8_t *)malloc(size);
+  assert(buf);
+
+  int ret = fread(buf, 1, size, fp);
+  fclose(fp);
+
+  if (ret != size) {
+    free(buf);
+    return NULL;
+  }
+
+  SDL_Surface *surf = STBIMG_LoadFromMemory(buf, size);
+
+  free(buf);
+
+  return surf;
+
 }
 
 int IMG_isPNG(SDL_RWops *src) {
+  assert(0);
   return 0;
 }
 

@@ -229,28 +229,7 @@ static inline fixedpt fixedpt_pow(fixedpt n, fixedpt exp) {
 	return (fixedpt_exp(fixedpt_mul(fixedpt_ln(n), exp)));
 }
 
-fixedpt fixedpt_fromfloat(void *p){
-	uint32_t u = *(uint32_t *)p;
-
-	int sign = (u >> 31) & 1;
-	int exp  = (u >> 23) & 0xff;
-	uint32_t frac = u & 0x7fffff;
-
-	uint32_t mant = frac | (1 << 23);
-
-	int shift = exp - 127 + FIXEDPT_FBITS - 23;
-
-	int64_t val;
-	if (shift >= 0)
-		val = (int64_t)mant << shift;
-	else
-		val = (int64_t)mant >> (-shift);
-
-	if (sign)
-		val = -val;
-
-	return (fixedpt)val;
-}
+fixedpt fixedpt_fromfloat(void *p);
 
 #ifdef __cplusplus
 }

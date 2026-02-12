@@ -4,15 +4,172 @@
 #include <string.h>
 #include <stdlib.h>
 
-void SDL_BlitSurface(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect) {
+void SDL_BlitSurface(SDL_Surface *src, SDL_Rect *srcrect,SDL_Surface *dst, SDL_Rect *dstrect) {//可能问题
   assert(dst && src);
   assert(dst->format->BitsPerPixel == src->format->BitsPerPixel);
+  int sx = 0, sy = 0, w = src->w, h = src->h;
+  if (srcrect) {
+    sx = srcrect->x;
+    sy = srcrect->y;
+    w = srcrect->w;
+    h = srcrect->h;
+  }
+
+  int dx = 0, dy = 0;
+  if (dstrect) {
+    dx = dstrect->x;
+    dy = dstrect->y;
+  }
+
+  if (sx < 0) {
+    w += sx;
+    dx -= sx;
+    sx = 0;
+  }
+  if (sy < 0) {
+    h += sy;
+    dy -= sy;
+    sy = 0;
+  }
+  if (dx < 0) {
+    w += dx;
+    sx -= dx;
+    dx = 0;
+  }
+  if (dy < 0) {
+    h += dy;
+    sy -= dy;
+    dy = 0;
+  }
+
+  if (sx + w > src->w)
+    w = src->w - sx;
+  if (sy + h > src->h)
+    h = src->h - sy;
+  if (dx + w > dst->w)
+    w = dst->w - dx;
+  if (dy + h > dst->h)
+    h = dst->h - dy;
+  if (w <= 0 || h <= 0)
+    return;
+
+  int bpp = src->format->BytesPerPixel;
+  for (int row = 0; row < h; row++) {
+    uint8_t *sp = (uint8_t *)src->pixels + (sy + row) * src->pitch + sx * bpp;
+    uint8_t *dp = (uint8_t *)dst->pixels + (dy + row) * dst->pitch + dx * bpp;
+    memcpy(dp, sp, (size_t)w * bpp);
+  }
+
+  if (dstrect) {
+    dstrect->x = dx;
+    dstrect->y = dy;
+    dstrect->w = w;
+    dstrect->h = h;
+  }
 }
 
 void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
+  assert(dst);
+  assert(dst->format);
+  
+  int x = 0, y = 0, w = dst->w, h = dst->h;
+  if (dst->format->BitsPerPixel == 8) {
+  uint8_t idx = color & 0xff;
+  uint8_t *rowp = (uint8_t *)dst->pixels + y * dst->pitch + x;
+  for (int row = 0; row < h; row++) {
+    memset(rowp, idx, w);
+    rowp += dst->pitch;
+  }
+  return;
+}
+  if (dstrect) {
+    x = dstrect->x;
+    y = dstrect->y;
+    w = dstrect->w;
+    h = dstrect->h;
+  }
+
+  if (x < 0) {w += x;x = 0;}
+  if (y < 0) {h += y;y = 0;}
+  if (x + w > dst->w)w = dst->w - x;
+  if (y + h > dst->h)h = dst->h - y;
+  if (w <= 0 || h <= 0)return;
+
+  uint8_t *rowp = (uint8_t *)dst->pixels + y * dst->pitch + x * 4;
+  for (int row = 0; row < h; row++) {
+    uint32_t *p = (uint32_t *)rowp;
+    for (int col = 0; col < w; col++) {
+      p[col] = color;
+    }
+    rowp += dst->pitch;
+  }
+
+  if (dstrect) {
+    dstrect->x = x;
+    dstrect->y = y;
+    dstrect->w = w;
+    dstrect->h = h;
+  }
 }
 
+
 void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
+  assert(s->format);
+  assert(s->format->palette);
+  assert(s->format->palette->colors);
+  if (s->format->BitsPerPixel == 32) {
+    if (w == 0 && h == 0) {
+      x = 0;
+      y = 0;
+      w = s->w;
+      h = s->h;
+    }
+
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    if (x + w > s->w) w = s->w - x;
+    if (y + h > s->h) h = s->h - y;
+    if (w <= 0 || h <= 0) return;
+
+
+    uint32_t *new_pixels = malloc(w * h * sizeof(uint32_t));
+    assert(new_pixels);
+
+    uint32_t *src = (uint32_t *)s->pixels;
+
+    for (int j = 0; j < h; j++) {
+      memcpy(
+        new_pixels + j * w,
+        src + (y + j) * s->w + x,
+        w * sizeof(uint32_t)
+      );
+    }
+
+    NDL_DrawRect(new_pixels, x, y, w, h);
+    free(new_pixels);
+  }
+  else if (s->format->BitsPerPixel == 8) {
+    SDL_Palette *pal = s->format->palette;
+    assert(pal && pal->ncolors == 256);
+
+    uint32_t *buf = malloc(w * h * 4);
+
+    for (int j = 0; j < h; j++) {
+      uint8_t *src = (uint8_t *)s->pixels +
+                    (y + j) * s->pitch + x;
+      for (int i = 0; i < w; i++) {
+        SDL_Color c = pal->colors[src[i]];
+        buf[j*w + i] =
+          (c.r << 16) | (c.g << 8) | c.b;
+      }
+    }
+
+    NDL_DrawRect(buf, x, y, w, h);
+    free(buf);
+  }
+  else {
+    assert(0);
+  }
 }
 
 // APIs below are already implemented.
@@ -193,8 +350,10 @@ uint32_t SDL_MapRGBA(SDL_PixelFormat *fmt, uint8_t r, uint8_t g, uint8_t b, uint
 }
 
 int SDL_LockSurface(SDL_Surface *s) {
+  assert(0);
   return 0;
 }
 
 void SDL_UnlockSurface(SDL_Surface *s) {
+  assert(0);
 }
