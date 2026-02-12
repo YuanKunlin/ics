@@ -133,13 +133,14 @@ void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
     uint32_t *new_pixels = malloc(w * h * sizeof(uint32_t));
     assert(new_pixels);
 
-    uint32_t *src = (uint32_t *)s->pixels;
+    uint8_t *src_base = (uint8_t *)s->pixels;
 
     for (int j = 0; j < h; j++) {
+      uint8_t *row = src_base + (y + j) * s->pitch + x * 4;
       memcpy(
         new_pixels + j * w,
-        src + (y + j) * s->w + x,
-        w * sizeof(uint32_t)
+        row,
+        w * 4
       );
     }
 
