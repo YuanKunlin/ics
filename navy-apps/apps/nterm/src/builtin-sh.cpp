@@ -58,7 +58,7 @@ static void sh_handle_cmd(const char *cmd) {
 
   if (execvp(name, NULL) < 0) {
   sh_printf("Command not found: %s\n", name);
-}
+  }
 }
 
 
