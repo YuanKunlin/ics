@@ -116,6 +116,7 @@ void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
 void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
   assert(s->format);
   if (s->format->BitsPerPixel == 32) {
+
     if (w == 0 && h == 0) {
       x = 0;
       y = 0;
@@ -129,27 +130,17 @@ void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
     if (y + h > s->h) h = s->h - y;
     if (w <= 0 || h <= 0) return;
 
-
-    uint32_t *new_pixels = malloc(w * h * sizeof(uint32_t));
-    assert(new_pixels);
-
-    uint8_t *src_base = (uint8_t *)s->pixels;
-
     for (int j = 0; j < h; j++) {
-      uint8_t *row = src_base + (y + j) * s->pitch + x * 4;
-      memcpy(
-        new_pixels + j * w,
-        row,
-        w * 4
+      uint32_t *row = (uint32_t *)(
+        (uint8_t *)s->pixels + (y+j)*s->pitch + x*4
       );
+      NDL_DrawRect(row, x, y+j, w, 1);
     }
-
-    NDL_DrawRect(new_pixels, x, y, w, h);
-    free(new_pixels);
   }
   else if (s->format->BitsPerPixel == 8) {
     assert(s->format->palette);
     assert(s->format->palette->colors);
+    assert(0);
     SDL_Palette *pal = s->format->palette;
     assert(pal && pal->ncolors == 256);
 
