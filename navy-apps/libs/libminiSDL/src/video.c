@@ -115,8 +115,6 @@ void SDL_FillRect(SDL_Surface *dst, SDL_Rect *dstrect, uint32_t color) {
 
 void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
   assert(s->format);
-  // assert(s->format->palette);
-  assert(s->format->palette->colors);
   if (s->format->BitsPerPixel == 32) {
     if (w == 0 && h == 0) {
       x = 0;
@@ -149,6 +147,8 @@ void SDL_UpdateRect(SDL_Surface *s, int x, int y, int w, int h) {
     free(new_pixels);
   }
   else if (s->format->BitsPerPixel == 8) {
+    assert(s->format->palette);
+    assert(s->format->palette->colors);
     SDL_Palette *pal = s->format->palette;
     assert(pal && pal->ncolors == 256);
 
